@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="士兵突击黑白风格登录页面前端演示。">
+    <meta name="theme-color" content="#111111">
+    <title>士兵突击 · 登录</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23111111'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='38' fill='white'%3E%E5%85%B5%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="login-shell">
+      <section class="brand-panel" aria-labelledby="brand-title">
+        <header class="brand-header">
+          <div class="brand-logo" aria-hidden="true">兵</div>
+          <div>
+            <p class="brand-name">士兵突击</p>
+            <p class="brand-en">SOLDIERS SORTIE</p>
+          </div>
+        </header>
+
+        <div class="brand-content">
+          <p class="brand-kicker"><span aria-hidden="true"></span>坚持，让每一步都有意义</p>
+          <h1 id="brand-title">不抛弃，<br>不放弃。</h1>
+          <p class="brand-description">以坚定回应挑战，以行动抵达目标。</p>
+        </div>
+
+        <footer class="brand-footer">
+          <span>EST. 2026</span>
+          <span class="footer-line" aria-hidden="true"></span>
+          <span>DEMO EXPERIENCE</span>
+        </footer>
+      </section>
+
+      <section class="auth-panel" aria-labelledby="login-title">
+        <div class="auth-container">
+          <div class="demo-badge">
+            <span class="demo-dot" aria-hidden="true"></span>
+            页面演示
+          </div>
+
+          <div class="auth-heading">
+            <p class="auth-eyebrow">WELCOME BACK</p>
+            <h2 id="login-title">登录</h2>
+            <p>欢迎回来，请输入账号信息继续。</p>
+          </div>
+
+          <!-- Never submit credentials, even if the external script is unavailable. -->
+          <form id="login-form" action="#" method="post" onsubmit="return false">
+            <div class="form-field" data-field="username">
+              <div class="label-row">
+                <label for="username">账号</label>
+                <span aria-hidden="true">USERNAME</span>
+              </div>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                autocomplete="username"
+                placeholder="请输入账号"
+                maxlength="64"
+                required
+                aria-describedby="username-error"
+              >
+              <p id="username-error" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field" data-field="password">
+              <div class="label-row">
+                <label for="password">密码</label>
+                <span aria-hidden="true">PASSWORD</span>
+              </div>
+              <div class="password-control">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="请输入密码"
+                  maxlength="128"
+                  required
+                  aria-describedby="password-error"
+                >
+                <button
+                  id="password-toggle"
+                  class="password-toggle"
+                  type="button"
+                  aria-label="显示密码"
+                  aria-controls="password"
+                  aria-pressed="false"
+                >显示</button>
+              </div>
+              <p id="password-error" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <button class="submit-button" type="submit">
+              <span>登 录</span>
+              <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+            <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <aside class="demo-note" aria-label="演示说明">
+            <span class="note-icon" aria-hidden="true">i</span>
+            <div>
+              <strong>演示模式</strong>
+              <p>任意非空账号和密码均可体验，信息不会发送或保存。</p>
+            </div>
+          </aside>
+
+          <p class="auth-footer">© 2026 士兵突击 <span>·</span> 简洁，自有力量</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="./script.js" defer></script>
+  </body>
+</html>
