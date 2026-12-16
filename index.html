@@ -9,6 +9,7 @@
       content="AI Workspace 纯前端登录页面（本地模拟认证，无需后端服务）"
     />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./captcha.css" />
   </head>
   <body>
     <div class="ambient-bg" aria-hidden="true">
@@ -73,7 +74,7 @@
             <em>协作与构建</em>
           </h1>
           <p class="hero-desc">
-            纯前端静态登录入口，内置表单校验、密码显隐切换与本地会话状态演示，无需绑定后端服务即可验证完整登录交互流程。
+            纯前端静态登录入口，内置表单校验、图形验证码、密码显隐切换与本地会话状态演示，无需绑定后端服务即可验证完整登录交互流程。
           </p>
         </div>
 
@@ -83,8 +84,8 @@
             <dd>纯前端离线模拟</dd>
           </div>
           <div class="spec-item">
-            <dt>校验规则</dt>
-            <dd>账号必填 · 密码 ≥ 6 位</dd>
+            <dt>安全校验</dt>
+            <dd>4 位字母数字验证码</dd>
           </div>
           <div class="spec-item">
             <dt>状态保存</dt>
@@ -109,7 +110,7 @@
                   填入演示账号
                 </button>
               </div>
-              <p class="card-subtitle">请输入任意有效账号与密码完成本地模拟登录</p>
+              <p class="card-subtitle">请输入账号、密码及图形验证码完成本地模拟登录</p>
             </div>
 
             <div
@@ -210,6 +211,54 @@
                 <p id="passwordError" class="field-error" aria-live="polite"></p>
               </div>
 
+              <div class="field">
+                <div class="label-row">
+                  <label class="field-label" for="captcha">图形验证码</label>
+                  <span class="field-hint">不区分大小写 · 5 分钟内有效</span>
+                </div>
+                <div class="captcha-row">
+                  <div class="input-wrap">
+                    <input
+                      id="captcha"
+                      name="captcha"
+                      class="captcha-input"
+                      type="text"
+                      inputmode="text"
+                      autocomplete="off"
+                      autocapitalize="characters"
+                      spellcheck="false"
+                      maxlength="4"
+                      placeholder="请输入 4 位验证码"
+                      aria-describedby="captchaError captchaHelp"
+                      required
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    id="captchaRefreshBtn"
+                    class="captcha-canvas-btn"
+                    aria-label="刷新图形验证码"
+                    aria-describedby="captchaHelp"
+                    title="看不清？点击刷新"
+                  >
+                    <canvas id="captchaCanvas" width="128" height="46" aria-hidden="true"></canvas>
+                    <span class="captcha-refresh-glyph" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M20 11A8 8 0 0 0 6.3 5.3L4 7.5M4 3.5V7.5H8M4 13A8 8 0 0 0 17.7 18.7L20 16.5M20 20.5V16.5H16"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </button>
+                </div>
+                <span id="captchaHelp" class="field-hint">点击验证码图片可刷新</span>
+                <p id="captchaError" class="field-error" aria-live="polite"></p>
+              </div>
+
               <div class="form-meta">
                 <label class="checkbox-label">
                   <input id="rememberMe" name="rememberMe" type="checkbox" />
@@ -271,6 +320,7 @@
       </section>
     </main>
 
+    <script src="./captcha.js"></script>
     <script src="./script.js"></script>
   </body>
 </html>

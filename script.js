@@ -9,9 +9,13 @@
   const loginForm = document.getElementById("loginForm");
   const accountInput = document.getElementById("account");
   const passwordInput = document.getElementById("password");
+  const captchaInput = document.getElementById("captcha");
   const rememberMeInput = document.getElementById("rememberMe");
   const accountError = document.getElementById("accountError");
   const passwordError = document.getElementById("passwordError");
+  const captchaError = document.getElementById("captchaError");
+  const captchaCanvas = document.getElementById("captchaCanvas");
+  const captchaRefreshBtn = document.getElementById("captchaRefreshBtn");
   const formAlert = document.getElementById("formAlert");
   const submitBtn = document.getElementById("submitBtn");
   const submitLabel = submitBtn.querySelector(".btn-label");
@@ -24,6 +28,7 @@
   const sessionAccount = document.getElementById("sessionAccount");
   const sessionTime = document.getElementById("sessionTime");
   const sessionRemember = document.getElementById("sessionRemember");
+  const captcha = window.LoginCaptcha.create(captchaCanvas);
 
   function readStorage(key) {
     try {
@@ -113,8 +118,10 @@
     successView.hidden = true;
     loginView.hidden = false;
     passwordInput.value = "";
+    captchaInput.value = "";
     setFieldError(accountInput, accountError, "");
     setFieldError(passwordInput, passwordError, "");
+    setFieldError(captchaInput, captchaError, "");
     clearAlert();
     accountInput.focus();
   }
@@ -157,13 +164,21 @@
     rememberMeInput.checked = true;
     setFieldError(accountInput, accountError, "");
     setFieldError(passwordInput, passwordError, "");
-    showAlert("已填入演示账号与密码，点击「登录工作区」即可体验完整流程。", "info");
-    submitBtn.focus();
+    showAlert("已填入演示账号与密码，请输入图形验证码后点击「登录工作区」。", "info");
+    captchaInput.focus();
+  });
+
+  captchaRefreshBtn.addEventListener("click", () => {
+    captcha.refresh();
+    captchaInput.value = "";
+    setFieldError(captchaInput, captchaError, "");
+    clearAlert();
+    captchaInput.focus();
   });
 
   forgotBtn.addEventListener("click", () => {
     showAlert(
-      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号与 6 位以上密码即可登录。",
+      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号、6 位以上密码及正确验证码即可登录。",
       "info"
     );
   });
@@ -174,6 +189,14 @@
 
   passwordInput.addEventListener("blur", () => {
     setFieldError(passwordInput, passwordError, validatePassword(passwordInput.value));
+  });
+
+  captchaInput.addEventListener("blur", () => {
+    setFieldError(
+      captchaInput,
+      captchaError,
+      window.LoginCaptcha.validateFormat(captchaInput.value)
+    );
   });
 
   accountInput.addEventListener("input", () => {
@@ -190,15 +213,28 @@
     clearAlert();
   });
 
+  captchaInput.addEventListener("input", () => {
+    if (captchaError.textContent) {
+      setFieldError(captchaInput, captchaError, "");
+    }
+    clearAlert();
+  });
+
   loginForm.addEventListener("submit", (event) => {
     event.preventDefault();
     clearAlert();
 
     const accountMsg = validateAccount(accountInput.value);
     const passwordMsg = validatePassword(passwordInput.value);
+    const captchaMsg = captcha.validate(captchaInput.value);
 
     setFieldError(accountInput, accountError, accountMsg);
     setFieldError(passwordInput, passwordError, passwordMsg);
+    setFieldError(captchaInput, captchaError, captchaMsg);
+
+    // 每次提交后均作废旧验证码，无论校验成功或失败。
+    captcha.refresh();
+    captchaInput.value = "";
 
     if (accountMsg) {
       accountInput.focus();
@@ -206,6 +242,10 @@
     }
     if (passwordMsg) {
       passwordInput.focus();
+      return;
+    }
+    if (captchaMsg) {
+      captchaInput.focus();
       return;
     }
 
@@ -238,6 +278,7 @@
     const remembered = readStorage(STORAGE_KEYS.rememberedAccount);
     accountInput.value = remembered || "";
     rememberMeInput.checked = Boolean(remembered);
+    captcha.refresh();
     renderLoginView();
   });
 

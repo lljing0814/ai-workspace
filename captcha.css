@@ -1,0 +1,82 @@
+/* 登录图形验证码：与现有页面视觉体系保持一致。 */
+.captcha-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: 10px;
+  align-items: center;
+}
+
+.captcha-input {
+  font-family: var(--font-mono) !important;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.captcha-canvas-btn {
+  appearance: none;
+  width: 128px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.captcha-canvas-btn:hover {
+  border-color: var(--accent);
+}
+
+.captcha-canvas-btn:active {
+  transform: scale(0.98);
+}
+
+.captcha-canvas-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.captcha-canvas-btn canvas {
+  display: block;
+  width: 128px;
+  height: 46px;
+}
+
+.captcha-refresh-glyph {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-secondary);
+  background: rgba(255, 253, 249, 0.82);
+  opacity: 0.72;
+  transition: opacity 140ms ease;
+}
+
+.captcha-canvas-btn:hover .captcha-refresh-glyph,
+.captcha-canvas-btn:focus-visible .captcha-refresh-glyph {
+  opacity: 1;
+}
+
+@media (max-width: 360px) {
+  .captcha-row {
+    grid-template-columns: 1fr;
+  }
+
+  .captcha-canvas-btn,
+  .captcha-canvas-btn canvas {
+    width: 100%;
+  }
+}
