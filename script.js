@@ -9,9 +9,14 @@
   const loginForm = document.getElementById("loginForm");
   const accountInput = document.getElementById("account");
   const passwordInput = document.getElementById("password");
+  const captchaInput = document.getElementById("captcha");
+  const captchaCanvas = document.getElementById("captchaCanvas");
+  const refreshCaptchaBtn = document.getElementById("refreshCaptchaBtn");
+  const captchaHint = document.getElementById("captchaHint");
   const rememberMeInput = document.getElementById("rememberMe");
   const accountError = document.getElementById("accountError");
   const passwordError = document.getElementById("passwordError");
+  const captchaError = document.getElementById("captchaError");
   const formAlert = document.getElementById("formAlert");
   const submitBtn = document.getElementById("submitBtn");
   const submitLabel = submitBtn.querySelector(".btn-label");
@@ -113,8 +118,10 @@
     successView.hidden = true;
     loginView.hidden = false;
     passwordInput.value = "";
+    captchaInput.value = "";
     setFieldError(accountInput, accountError, "");
     setFieldError(passwordInput, passwordError, "");
+    setFieldError(captchaInput, captchaError, "");
     clearAlert();
     accountInput.focus();
   }
@@ -141,6 +148,21 @@
     }
   }
 
+  const captchaController = window.LoginCaptcha.createController({
+    canvas: captchaCanvas,
+    onRefresh: () => {
+      captchaInput.value = "";
+      setFieldError(captchaInput, captchaError, "");
+      captchaHint.textContent = "验证码已刷新，点击图片可再次更换";
+    },
+  });
+
+  refreshCaptchaBtn.addEventListener("click", () => {
+    captchaController.refresh();
+    clearAlert();
+    captchaInput.focus();
+  });
+
   togglePasswordBtn.addEventListener("click", () => {
     const isHidden = passwordInput.type === "password";
     passwordInput.type = isHidden ? "text" : "password";
@@ -157,13 +179,13 @@
     rememberMeInput.checked = true;
     setFieldError(accountInput, accountError, "");
     setFieldError(passwordInput, passwordError, "");
-    showAlert("已填入演示账号与密码，点击「登录工作区」即可体验完整流程。", "info");
-    submitBtn.focus();
+    showAlert("已填入演示账号与密码，请再输入图中的 4 位验证码完成登录。", "info");
+    captchaInput.focus();
   });
 
   forgotBtn.addEventListener("click", () => {
     showAlert(
-      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号与 6 位以上密码即可登录。",
+      "当前为纯前端演示页面，未接入后端鉴权，输入有效账号、6 位以上密码及当前验证码即可登录。",
       "info"
     );
   });
@@ -174,6 +196,10 @@
 
   passwordInput.addEventListener("blur", () => {
     setFieldError(passwordInput, passwordError, validatePassword(passwordInput.value));
+  });
+
+  captchaInput.addEventListener("blur", () => {
+    setFieldError(captchaInput, captchaError, captchaController.validate(captchaInput.value));
   });
 
   accountInput.addEventListener("input", () => {
@@ -190,12 +216,20 @@
     clearAlert();
   });
 
+  captchaInput.addEventListener("input", () => {
+    if (captchaError.textContent) {
+      setFieldError(captchaInput, captchaError, captchaController.validate(captchaInput.value));
+    }
+    clearAlert();
+  });
+
   loginForm.addEventListener("submit", (event) => {
     event.preventDefault();
     clearAlert();
 
     const accountMsg = validateAccount(accountInput.value);
     const passwordMsg = validatePassword(passwordInput.value);
+    const captchaMsg = captchaController.validate(captchaInput.value);
 
     setFieldError(accountInput, accountError, accountMsg);
     setFieldError(passwordInput, passwordError, passwordMsg);
@@ -208,10 +242,20 @@
       passwordInput.focus();
       return;
     }
+    if (captchaMsg) {
+      if (captchaMsg === "验证码不正确，请重新输入") {
+        captchaController.refresh();
+      }
+      setFieldError(captchaInput, captchaError, captchaMsg);
+      captchaInput.focus();
+      return;
+    }
 
     const account = accountInput.value.trim();
     const remember = rememberMeInput.checked;
 
+    // 验证码一次性使用：无论此次模拟认证结果如何，下次登录都需输入新验证码。
+    captchaController.refresh();
     setLoading(true);
 
     window.setTimeout(() => {
@@ -238,6 +282,7 @@
     const remembered = readStorage(STORAGE_KEYS.rememberedAccount);
     accountInput.value = remembered || "";
     rememberMeInput.checked = Boolean(remembered);
+    captchaController.refresh();
     renderLoginView();
   });
 
