@@ -8,6 +8,10 @@
       name="description"
       content="AI Workspace 纯前端登录页面（本地模拟认证，无需后端服务）"
     />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171a1c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='%23fffdf9'%3EA%3C/text%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -216,7 +220,12 @@
                   <span class="checkbox-box" aria-hidden="true"></span>
                   <span>记住我的账号</span>
                 </label>
-                <button type="button" id="forgotBtn" class="text-link">
+                <button
+                  type="button"
+                  id="forgotBtn"
+                  class="text-link"
+                  aria-controls="formAlert"
+                >
                   忘记密码？
                 </button>
               </div>
@@ -225,6 +234,18 @@
                 <span class="btn-spinner" aria-hidden="true"></span>
                 <span class="btn-label">登录工作区</span>
               </button>
+
+              <div class="register-row">
+                <span>还没有账号？</span>
+                <button
+                  type="button"
+                  id="registerBtn"
+                  class="text-link"
+                  aria-controls="formAlert"
+                >
+                  注册
+                </button>
+              </div>
             </form>
 
             <footer class="card-footer">

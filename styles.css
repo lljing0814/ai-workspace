@@ -433,6 +433,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: -2px;
 }
@@ -510,6 +511,23 @@ body {
 .text-link:hover {
   color: var(--accent);
   text-decoration-color: var(--accent);
+}
+
+.text-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.register-row {
+  margin-top: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
 }
 
 /* 按钮 */

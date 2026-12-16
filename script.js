@@ -20,6 +20,7 @@
   const eyeClosedIcon = document.getElementById("eyeClosedIcon");
   const fillDemoBtn = document.getElementById("fillDemoBtn");
   const forgotBtn = document.getElementById("forgotBtn");
+  const registerBtn = document.getElementById("registerBtn");
   const logoutBtn = document.getElementById("logoutBtn");
   const sessionAccount = document.getElementById("sessionAccount");
   const sessionTime = document.getElementById("sessionTime");
@@ -162,10 +163,11 @@
   });
 
   forgotBtn.addEventListener("click", () => {
-    showAlert(
-      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号与 6 位以上密码即可登录。",
-      "info"
-    );
+    showAlert("忘记密码功能暂未开放，敬请期待。", "info");
+  });
+
+  registerBtn.addEventListener("click", () => {
+    showAlert("注册功能暂未开放，敬请期待。", "info");
   });
 
   accountInput.addEventListener("blur", () => {
