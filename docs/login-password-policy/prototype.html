@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>登录密码组合规则 · PRD 原型</title>
+    <style>
+      :root {
+        --bg: #f6f3ec;
+        --surface: #fffdf9;
+        --muted: #f2ede3;
+        --ink: #171a1c;
+        --secondary: #585f64;
+        --subtle: #82898e;
+        --border: rgba(23, 26, 28, 0.14);
+        --accent: #b85a3a;
+        --accent-soft: rgba(184, 90, 58, 0.12);
+        --danger: #b4392f;
+        --danger-soft: rgba(180, 57, 47, 0.08);
+        --success: #1f5c4a;
+        --success-soft: rgba(31, 92, 74, 0.1);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 36px 20px;
+        background:
+          linear-gradient(rgba(23, 26, 28, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(23, 26, 28, 0.035) 1px, transparent 1px),
+          var(--bg);
+        background-size: 48px 48px;
+        color: var(--ink);
+        font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+        line-height: 1.55;
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      .prototype-header, .prototype-layout {
+        width: min(1040px, 100%);
+        margin: 0 auto;
+      }
+      .prototype-header { margin-bottom: 24px; }
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--accent);
+        font: 12px ui-monospace, monospace;
+        letter-spacing: 0.12em;
+      }
+      h1 { margin: 0; font-size: clamp(24px, 4vw, 36px); }
+      .header-meta { margin: 8px 0 0; color: var(--secondary); }
+      .status-tag {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 12px;
+      }
+      .prototype-layout {
+        display: grid;
+        grid-template-columns: minmax(320px, 440px) minmax(280px, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      .login-card, .notes-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: 0 16px 40px -16px rgba(23, 26, 28, 0.14);
+      }
+      .login-card { padding: 30px; }
+      .notes-card { padding: 26px; }
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 28px;
+        font-weight: 650;
+      }
+      .local-pill {
+        color: var(--accent);
+        font: 10px ui-monospace, monospace;
+        letter-spacing: 0.06em;
+      }
+      h2 { margin: 0 0 5px; font-size: 23px; }
+      .subtitle { margin: 0 0 22px; color: var(--secondary); font-size: 14px; }
+      .rule-summary {
+        margin: 0 0 20px;
+        padding: 12px 14px;
+        border-left: 3px solid var(--accent);
+        background: var(--muted);
+        color: var(--secondary);
+        font-size: 13px;
+      }
+      .field { margin-bottom: 17px; }
+      .label-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 7px;
+      }
+      label { font-size: 14px; font-weight: 550; }
+      .field-hint { color: var(--subtle); font-size: 12px; text-align: right; }
+      .input-wrap { position: relative; }
+      input {
+        width: 100%;
+        height: 46px;
+        padding: 0 13px;
+        border: 1px solid rgba(23, 26, 28, 0.24);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--ink);
+        outline: none;
+      }
+      input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+      input[aria-invalid="true"] { border-color: var(--danger); background: #fffafa; }
+      .password-input { padding-right: 46px; }
+      .icon-button {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--secondary);
+      }
+      .icon-button:hover { background: var(--muted); }
+      .field-error {
+        min-height: 19px;
+        margin: 5px 0 0;
+        color: var(--danger);
+        font-size: 12px;
+      }
+      .form-alert {
+        margin: 0 0 16px;
+        padding: 10px 12px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        font-size: 13px;
+      }
+      .form-alert:empty { display: none; }
+      .form-alert.info { background: var(--muted); border-color: var(--border); color: var(--secondary); }
+      .form-alert.success { background: var(--success-soft); color: var(--success); }
+      .submit-button {
+        width: 100%;
+        height: 48px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--ink);
+        color: var(--surface);
+        font-weight: 600;
+      }
+      .submit-button:hover { background: #272b2f; }
+      .demo-button {
+        width: 100%;
+        margin-top: 10px;
+        padding: 9px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: transparent;
+        color: var(--secondary);
+      }
+      .prototype-note {
+        margin: 18px 0 0;
+        padding-top: 15px;
+        border-top: 1px solid var(--border);
+        color: var(--subtle);
+        font-size: 12px;
+        text-align: center;
+      }
+      .notes-card h3 { margin: 0 0 12px; font-size: 17px; }
+      .notes-card ul { margin: 0; padding-left: 20px; color: var(--secondary); font-size: 14px; }
+      .notes-card li + li { margin-top: 7px; }
+      .sample-heading { margin: 25px 0 10px; }
+      .samples { display: grid; gap: 8px; }
+      .sample-button {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: #fff;
+        color: var(--secondary);
+        text-align: left;
+        font-size: 12px;
+      }
+      .sample-button:hover { border-color: var(--accent); }
+      .sample-button code { color: var(--ink); white-space: nowrap; }
+      .decision {
+        margin-top: 22px;
+        padding: 13px;
+        border-radius: 10px;
+        background: var(--success-soft);
+        color: var(--success);
+        font-size: 13px;
+      }
+      @media (max-width: 760px) {
+        body { padding: 24px 14px; }
+        .prototype-layout { grid-template-columns: 1fr; }
+        .login-card { padding: 24px; }
+      }
+      @media (max-width: 420px) {
+        .label-row { align-items: flex-start; flex-direction: column; gap: 3px; }
+        .field-hint { text-align: left; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="prototype-header">
+      <p class="eyebrow">REQUIREMENT PROTOTYPE / LOGIN</p>
+      <h1>登录密码组合规则 <span class="status-tag">待评审</span></h1>
+      <p class="header-meta">v1.0 · 2026-12-17 · 本原型仅用于确认交互，不修改业务页面</p>
+    </header>
+
+    <main class="prototype-layout">
+      <section class="login-card" aria-labelledby="login-title">
+        <div class="brand">
+          <span>AI Workspace</span>
+          <span class="local-pill">LOCAL PREVIEW</span>
+        </div>
+        <h2 id="login-title">欢迎回来</h2>
+        <p class="subtitle">请输入任意有效账号与符合新规则的密码</p>
+        <p class="rule-summary">账号必填 · 密码 ≥ 10 位且含三类字符</p>
+
+        <div id="formAlert" class="form-alert" role="status" aria-live="polite"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <div class="label-row">
+              <label for="account">账号或邮箱</label>
+            </div>
+            <input id="account" name="account" type="text" autocomplete="username" value="demo@ai-workspace.dev" />
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="password">密码</label>
+              <span id="passwordHint" class="field-hint">至少 10 位，含字母、数字和特殊符号</span>
+            </div>
+            <div class="input-wrap">
+              <input
+                id="password"
+                class="password-input"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="请输入登录密码"
+                aria-describedby="passwordHint passwordError"
+                required
+              />
+              <button id="togglePassword" class="icon-button" type="button" aria-label="显示密码" aria-pressed="false">显示</button>
+            </div>
+            <p id="passwordError" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <button class="submit-button" type="submit">登录工作区</button>
+          <button id="fillDemo" class="demo-button" type="button">填入合规演示密码</button>
+        </form>
+        <p class="prototype-note">原型不会发起登录请求，也不会保存密码</p>
+      </section>
+
+      <aside class="notes-card" aria-labelledby="rules-title">
+        <h3 id="rules-title">已确认的规则</h3>
+        <ul>
+          <li>总长度至少 10 位，不是三类字符各 10 个。</li>
+          <li>字母、数字、特殊符号各至少 1 个。</li>
+          <li>仅允许 ASCII 可打印字符，空格可用且属于特殊符号。</li>
+          <li>不裁剪前导或末尾空格，不新增最大长度。</li>
+          <li>旧密码不满足规则时同样阻止登录。</li>
+        </ul>
+
+        <h3 class="sample-heading">点击示例填入密码</h3>
+        <div class="samples">
+          <button class="sample-button" type="button" data-password="Abcdefgh1!"><code>Abcdefgh1!</code><span>恰好 10 位 · 通过</span></button>
+          <button class="sample-button" type="button" data-password="abcd efgh1"><code>abcd efgh1</code><span>空格 · 通过</span></button>
+          <button class="sample-button" type="button" data-password="Abcdefg1!"><code>Abcdefg1!</code><span>9 位 · 拒绝</span></button>
+          <button class="sample-button" type="button" data-password="abcdefg123"><code>abcdefg123</code><span>缺特殊符号 · 拒绝</span></button>
+          <button class="sample-button" type="button" data-password="Abcdefgh1你"><code>Abcdefgh1你</code><span>非 ASCII · 拒绝</span></button>
+          <button class="sample-button" type="button" data-password="workspace2026"><code>workspace2026</code><span>旧密码 · 拒绝</span></button>
+        </div>
+
+        <div class="decision">设计决策：沿用失焦与提交校验，以单行错误替代新增复杂度面板，尽量减少对现有页面的改动。</div>
+      </aside>
+    </main>
+
+    <script>
+      (() => {
+        const form = document.getElementById("loginForm");
+        const account = document.getElementById("account");
+        const password = document.getElementById("password");
+        const passwordError = document.getElementById("passwordError");
+        const formAlert = document.getElementById("formAlert");
+        const togglePassword = document.getElementById("togglePassword");
+
+        function validatePassword(value) {
+          if (value.length === 0) {
+            return "请输入密码";
+          }
+          if (!/^[\x20-\x7E]*$/.test(value)) {
+            return "密码仅支持 ASCII 可打印字符（空格可用）";
+          }
+          if (value.length < 10) {
+            return "密码长度不能少于 10 位";
+          }
+          if (!/[A-Za-z]/.test(value) || !/[0-9]/.test(value) || !/[^A-Za-z0-9]/.test(value)) {
+            return "密码需同时包含字母、数字和特殊符号";
+          }
+          return "";
+        }
+
+        function renderPasswordError(message) {
+          passwordError.textContent = message;
+          if (message) {
+            password.setAttribute("aria-invalid", "true");
+          } else {
+            password.removeAttribute("aria-invalid");
+          }
+        }
+
+        function showAlert(message, tone = "info") {
+          formAlert.textContent = message;
+          formAlert.className = `form-alert ${tone}`;
+        }
+
+        password.addEventListener("blur", () => {
+          renderPasswordError(validatePassword(password.value));
+        });
+
+        password.addEventListener("input", () => {
+          if (passwordError.textContent) {
+            renderPasswordError(validatePassword(password.value));
+          }
+          formAlert.textContent = "";
+        });
+
+        togglePassword.addEventListener("click", () => {
+          const willShow = password.type === "password";
+          password.type = willShow ? "text" : "password";
+          togglePassword.textContent = willShow ? "隐藏" : "显示";
+          togglePassword.setAttribute("aria-label", willShow ? "隐藏密码" : "显示密码");
+          togglePassword.setAttribute("aria-pressed", String(willShow));
+          password.focus();
+        });
+
+        document.getElementById("fillDemo").addEventListener("click", () => {
+          account.value = "demo@ai-workspace.dev";
+          password.value = "Workspace2026!";
+          renderPasswordError("");
+          showAlert("已填入符合新规则的演示密码。", "info");
+          password.focus();
+        });
+
+        document.querySelectorAll("[data-password]").forEach((button) => {
+          button.addEventListener("click", () => {
+            password.value = button.dataset.password;
+            renderPasswordError(validatePassword(password.value));
+            formAlert.textContent = "";
+            password.focus();
+          });
+        });
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          formAlert.textContent = "";
+
+          if (!account.value.trim()) {
+            showAlert("请输入账号或邮箱", "info");
+            account.focus();
+            return;
+          }
+
+          const error = validatePassword(password.value);
+          renderPasswordError(error);
+          if (error) {
+            password.focus();
+            return;
+          }
+
+          showAlert("密码校验通过。原型流程到此结束，未发起登录或保存密码。", "success");
+        });
+      })();
+    </script>
+  </body>
+</html>
