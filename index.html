@@ -84,7 +84,7 @@
           </div>
           <div class="spec-item">
             <dt>校验规则</dt>
-            <dd>账号必填 · 密码 ≥ 6 位</dd>
+            <dd>账号必填 · 密码 ≥ 10 位且含三类字符</dd>
           </div>
           <div class="spec-item">
             <dt>状态保存</dt>
@@ -140,7 +140,7 @@
               <div class="field">
                 <div class="label-row">
                   <label class="field-label" for="password">密码</label>
-                  <span class="field-hint">至少 6 位字符</span>
+                  <span id="passwordHint" class="field-hint">至少 10 位，含字母、数字和特殊符号</span>
                 </div>
                 <div class="input-wrap has-action">
                   <input
@@ -149,7 +149,7 @@
                     type="password"
                     autocomplete="current-password"
                     placeholder="请输入登录密码"
-                    aria-describedby="passwordError"
+                    aria-describedby="passwordHint passwordError"
                     required
                   />
                   <button

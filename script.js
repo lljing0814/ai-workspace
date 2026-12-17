@@ -89,8 +89,14 @@
     if (!value) {
       return "请输入密码";
     }
-    if (value.length < 6) {
-      return "密码长度不能少于 6 位";
+    if (!/^[\x20-\x7E]*$/.test(value)) {
+      return "密码仅支持 ASCII 可打印字符（空格可用）";
+    }
+    if (value.length < 10) {
+      return "密码长度不能少于 10 位";
+    }
+    if (!/[A-Za-z]/.test(value) || !/[0-9]/.test(value) || !/[^A-Za-z0-9]/.test(value)) {
+      return "密码需同时包含字母、数字和特殊符号";
     }
     return "";
   }
@@ -153,7 +159,7 @@
 
   fillDemoBtn.addEventListener("click", () => {
     accountInput.value = "demo@ai-workspace.dev";
-    passwordInput.value = "workspace2026";
+    passwordInput.value = "Workspace2026!";
     rememberMeInput.checked = true;
     setFieldError(accountInput, accountError, "");
     setFieldError(passwordInput, passwordError, "");
@@ -163,7 +169,7 @@
 
   forgotBtn.addEventListener("click", () => {
     showAlert(
-      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号与 6 位以上密码即可登录。",
+      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号与至少 10 位且同时包含字母、数字和特殊符号的密码即可登录。仅支持 ASCII 可打印字符，空格可用。",
       "info"
     );
   });
