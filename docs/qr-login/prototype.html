@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="AI Workspace 扫码登录纯前端交互原型，不连接真实扫码客户端。"
+    />
+    <title>扫码登录交互原型 · AI Workspace</title>
+    <style>
+      :root {
+        --bg: #f6f3ec;
+        --surface: #fffdf9;
+        --muted: #f2ede3;
+        --ink: #171a1c;
+        --secondary: #585f64;
+        --subtle: #7b8388;
+        --line: rgba(23, 26, 28, 0.13);
+        --line-strong: rgba(23, 26, 28, 0.25);
+        --accent: #b85a3a;
+        --accent-soft: rgba(184, 90, 58, 0.12);
+        --success: #1f5c4a;
+        --success-soft: rgba(31, 92, 74, 0.1);
+        --danger: #b4392f;
+        --radius: 20px;
+        --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+        --serif: "Iowan Old Style", "Songti SC", Georgia, serif;
+        --mono: "SFMono-Regular", Consolas, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        background:
+          radial-gradient(circle at 90% 0%, rgba(184, 90, 58, 0.12), transparent 32%),
+          radial-gradient(circle at 0% 100%, rgba(31, 92, 74, 0.1), transparent 30%),
+          var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.55;
+      }
+      button, input { font: inherit; }
+      button, a { -webkit-tap-highlight-color: transparent; }
+      button:focus-visible, a:focus-visible, input:focus-visible {
+        outline: 3px solid rgba(184, 90, 58, 0.28);
+        outline-offset: 3px;
+      }
+      button { cursor: pointer; }
+      button:disabled { cursor: wait; opacity: 0.62; }
+      a { color: var(--accent); }
+
+      .page {
+        width: min(1120px, 100%);
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 32px clamp(20px, 4vw, 48px) 40px;
+      }
+      .prototype-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: clamp(32px, 6vh, 72px);
+        font-size: 13px;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+      .brand-mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--ink);
+        color: var(--surface);
+        font-family: var(--serif);
+        font-size: 20px;
+      }
+      .prototype-links { display: flex; align-items: center; gap: 14px; }
+      .demo-pill {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid rgba(184, 90, 58, 0.24);
+        border-radius: 999px;
+        padding: 4px 10px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(350px, 440px);
+        gap: clamp(40px, 7vw, 88px);
+        align-items: center;
+      }
+      .eyebrow {
+        margin: 0 0 14px;
+        color: var(--subtle);
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.12em;
+      }
+      h1 {
+        max-width: 520px;
+        margin: 0 0 20px;
+        font-family: var(--serif);
+        font-size: clamp(38px, 5vw, 56px);
+        font-weight: 600;
+        line-height: 1.18;
+        letter-spacing: -0.025em;
+      }
+      h1 em { color: var(--accent); font-style: italic; }
+      .intro > p:not(.eyebrow) {
+        max-width: 490px;
+        margin: 0;
+        color: var(--secondary);
+        line-height: 1.8;
+      }
+      .flow-note {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-top: 32px;
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+      }
+      .flow-step { color: var(--subtle); font-size: 12px; }
+      .flow-step strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+
+      .auth-card {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: clamp(24px, 4vw, 34px);
+        background: var(--surface);
+        box-shadow: 0 18px 50px -28px rgba(23, 26, 28, 0.35);
+      }
+      .auth-card::before {
+        position: absolute;
+        top: 0;
+        right: 28px;
+        left: 28px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(184, 90, 58, 0.65), transparent);
+        content: "";
+      }
+      .card-heading { margin-bottom: 22px; }
+      .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .title-row h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+      .card-heading p { margin: 7px 0 0; color: var(--secondary); font-size: 13px; }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        margin-bottom: 24px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--muted);
+      }
+      .tab {
+        min-height: 42px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--secondary);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .tab[aria-selected="true"] {
+        border-color: var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 2px 8px rgba(23, 26, 28, 0.06);
+      }
+
+      .alert {
+        margin-bottom: 16px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 10px 12px;
+        background: var(--muted);
+        color: var(--secondary);
+        font-size: 13px;
+      }
+      .field { margin-bottom: 15px; }
+      .field label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 600; }
+      .input-wrap { position: relative; }
+      .input-wrap input {
+        width: 100%;
+        height: 46px;
+        border: 1px solid var(--line-strong);
+        border-radius: 11px;
+        padding: 0 13px;
+        background: #fff;
+        color: var(--ink);
+      }
+      .input-wrap.has-action input { padding-right: 48px; }
+      .password-toggle {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 38px;
+        height: 36px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .field-error { min-height: 18px; margin: 4px 0 0; color: var(--danger); font-size: 12px; }
+      .form-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 18px; }
+      .checkbox { display: inline-flex; align-items: center; gap: 7px; color: var(--secondary); font-size: 13px; }
+      .text-button {
+        border: 0;
+        padding: 2px;
+        background: transparent;
+        color: var(--secondary);
+        font-size: 13px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .primary, .secondary {
+        display: inline-flex;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        padding: 0 16px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .primary { border: 1px solid var(--ink); background: var(--ink); color: var(--surface); }
+      .secondary { border: 1px solid var(--line-strong); background: transparent; color: var(--ink); }
+      .full { width: 100%; }
+      .demo-account {
+        margin-top: 12px;
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: var(--accent);
+        font-size: 12px;
+      }
+
+      .qr-panel { text-align: center; }
+      .demo-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 18px;
+        border: 1px solid rgba(184, 90, 58, 0.2);
+        border-radius: 10px;
+        padding: 10px 12px;
+        background: var(--accent-soft);
+        color: #824028;
+        text-align: left;
+        font-size: 12px;
+      }
+      .demo-notice strong { flex: 0 0 auto; }
+      .qr-frame {
+        position: relative;
+        width: 196px;
+        height: 196px;
+        margin: 0 auto 18px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        background: #fff;
+      }
+      .qr-code { display: block; width: 100%; height: 100%; }
+      .qr-frame[data-state="EXPIRED"] .qr-code,
+      .qr-frame[data-state="CONFIRMING"] .qr-code { opacity: 0.16; }
+      .qr-frame[data-state="SCANNED"] .qr-code { opacity: 0.28; }
+      .qr-overlay {
+        position: absolute;
+        inset: 14px;
+        display: grid;
+        place-content: center;
+        gap: 6px;
+        border-radius: 8px;
+        background: rgba(255, 253, 249, 0.88);
+        color: var(--ink);
+        font-weight: 700;
+      }
+      .overlay-icon {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        margin: 0 auto;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--success-soft);
+        color: var(--success);
+        font-size: 23px;
+      }
+      .qr-frame[data-state="EXPIRED"] .overlay-icon { background: var(--muted); color: var(--secondary); }
+      .qr-status { min-height: 100px; }
+      .status-line { display: flex; align-items: center; justify-content: center; gap: 8px; }
+      .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+      .qr-frame[data-state="EXPIRED"] + .qr-status .status-dot { background: var(--subtle); }
+      .qr-status h3 { margin: 0; font-size: 18px; }
+      .qr-status p { margin: 6px 0 0; color: var(--secondary); font-size: 13px; }
+      .countdown { margin-top: 5px !important; color: var(--subtle) !important; font-family: var(--mono); font-size: 12px !important; }
+      .qr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+      .qr-actions .primary { grid-column: 1 / -1; }
+      .qr-actions .wide { grid-column: 1 / -1; }
+      .qr-help { margin: 14px 0 0; color: var(--subtle); font-size: 12px; line-height: 1.7; }
+
+      .card-footer {
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        color: var(--subtle);
+        text-align: center;
+        font-size: 11px;
+      }
+      .success-view { text-align: left; }
+      .success-badge {
+        display: inline-flex;
+        margin-bottom: 18px;
+        border-radius: 999px;
+        padding: 5px 10px;
+        background: var(--success-soft);
+        color: var(--success);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .success-view h2 { margin: 0 0 8px; font-size: 26px; }
+      .success-view > p { margin: 0 0 22px; color: var(--secondary); font-size: 14px; }
+      .session-panel { margin: 0 0 22px; border-radius: 12px; padding: 15px 17px; background: var(--muted); }
+      .session-row { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; font-size: 13px; }
+      .session-row dt { color: var(--subtle); }
+      .session-row dd { margin: 0; overflow-wrap: anywhere; text-align: right; font-family: var(--mono); font-size: 12px; }
+
+      .prototype-caption {
+        margin: 24px 0 0;
+        color: var(--subtle);
+        text-align: center;
+        font-size: 12px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+
+      @media (max-width: 860px) {
+        .prototype-bar { margin-bottom: 32px; }
+        .layout { grid-template-columns: 1fr; gap: 30px; }
+        .intro { text-align: center; }
+        .intro > p:not(.eyebrow) { margin-right: auto; margin-left: auto; }
+        h1 { margin-right: auto; margin-left: auto; font-size: 40px; }
+        .auth-card { width: min(440px, 100%); margin: 0 auto; }
+      }
+      @media (max-width: 480px) {
+        .page { padding: 20px 16px 30px; }
+        .prototype-bar { align-items: flex-start; }
+        .prototype-links { flex-direction: column; align-items: flex-end; gap: 6px; }
+        .flow-note { grid-template-columns: repeat(2, 1fr); text-align: left; }
+        h1 { font-size: 34px; }
+        .auth-card { padding: 24px 20px; }
+        .title-row h2 { font-size: 22px; }
+        .qr-frame { width: 180px; height: 180px; }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .auth-card { animation: enter 420ms ease-out both; }
+        @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="prototype-bar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">A</span>AI Workspace</div>
+        <div class="prototype-links">
+          <span class="demo-pill">PRODUCT PROTOTYPE</span>
+          <a href="./qr-login-prd.md">查看 PRD</a>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="intro" aria-labelledby="pageTitle">
+          <p class="eyebrow">01 / ACCESS PORTAL · QR DEMO</p>
+          <h1 id="pageTitle">多一种方式，<br /><em>同样简单。</em></h1>
+          <p>在保留账号密码登录的基础上，增加通用扫码登录前端演示。通过下方按钮即可体验完整状态，无需真实手机或后端服务。</p>
+          <div class="flow-note" aria-label="扫码演示流程">
+            <div class="flow-step"><strong>01</strong>展示二维码</div>
+            <div class="flow-step"><strong>02</strong>模拟扫码</div>
+            <div class="flow-step"><strong>03</strong>模拟确认</div>
+            <div class="flow-step"><strong>04</strong>本地成功</div>
+          </div>
+        </section>
+
+        <section class="auth-card" aria-label="登录交互原型">
+          <div id="loginView">
+            <div class="card-heading">
+              <div class="title-row">
+                <h2>欢迎回来</h2>
+                <span class="demo-pill">前端演示</span>
+              </div>
+              <p>选择适合你的方式登录 AI Workspace</p>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="登录方式">
+              <button id="accountTab" class="tab" type="button" role="tab" aria-selected="true" aria-controls="accountPanel" tabindex="0">账号登录</button>
+              <button id="qrTab" class="tab" type="button" role="tab" aria-selected="false" aria-controls="qrPanel" tabindex="-1">扫码登录</button>
+            </div>
+
+            <section id="accountPanel" role="tabpanel" aria-labelledby="accountTab">
+              <div id="accountAlert" class="alert" role="status" hidden></div>
+              <form id="loginForm" novalidate>
+                <div class="field">
+                  <label for="account">账号或邮箱</label>
+                  <div class="input-wrap">
+                    <input id="account" name="account" type="text" autocomplete="username" placeholder="alex@workspace.dev" aria-describedby="accountError" />
+                  </div>
+                  <p id="accountError" class="field-error" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label for="password">密码（至少 6 位）</label>
+                  <div class="input-wrap has-action">
+                    <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入登录密码" aria-describedby="passwordError" />
+                    <button id="passwordToggle" class="password-toggle" type="button" aria-label="显示密码" aria-pressed="false">显示</button>
+                  </div>
+                  <p id="passwordError" class="field-error" aria-live="polite"></p>
+                </div>
+                <div class="form-meta">
+                  <label class="checkbox"><input id="remember" type="checkbox" />记住我的账号</label>
+                  <button id="forgotButton" class="text-button" type="button">忘记密码？</button>
+                </div>
+                <button id="accountSubmit" class="primary full" type="submit">登录工作区</button>
+                <button id="fillDemo" class="demo-account" type="button">填入演示账号与密码</button>
+              </form>
+            </section>
+
+            <section id="qrPanel" class="qr-panel" role="tabpanel" aria-labelledby="qrTab" hidden>
+              <div class="demo-notice"><strong>演示说明</strong><span>这是非真实二维码，不连接任何客户端。请使用下方按钮体验流程。</span></div>
+
+              <div id="qrFrame" class="qr-frame" data-state="WAITING">
+                <svg class="qr-code" viewBox="0 0 168 168" role="img" aria-label="用于演示扫码登录状态的非真实二维码" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="168" height="168" fill="#fff" />
+                  <g fill="#171a1c">
+                    <path d="M8 8h48v48H8V8zm8 8v32h32V16H16zm8 8h16v16H24V24zM112 8h48v48h-48V8zm8 8v32h32V16h-32zm8 8h16v16h-16V24zM8 112h48v48H8v-48zm8 8v32h32v-32H16zm8 8h16v16H24v-16z" />
+                    <path d="M64 8h8v8h-8zM80 8h16v8H80zM64 24h8v16h-8zM80 24h8v8h-8zM96 24h8v24h-8zM80 40h16v8H80zM64 56h16v8H64zM88 56h16v8H88zM8 64h16v8H8zM32 64h8v16h-8zM48 64h16v8H48zM72 64h8v16h-8zM88 64h24v8H88zM120 64h8v16h-8zM136 64h24v8h-24zM144 80h16v8h-16zM8 88h8v16H8zM24 88h24v8H24zM56 80h8v24h-8zM72 88h16v8H72zM96 80h8v16h-8zM112 88h24v8h-24zM24 104h16v8H24zM48 104h24v8H48zM80 104h8v16h-8zM96 104h24v8H96zM128 104h8v24h-8zM144 96h16v8h-16zM144 112h16v16h-16zM64 120h16v8H64zM88 120h8v24h-8zM104 120h16v8h-16zM104 136h8v24h-8zM120 136h16v8h-16zM144 136h16v8h-16zM64 144h24v8H64zM120 152h16v8h-16zM144 152h16v8h-16zM64 160h8v8h-8zM80 160h16v8H80z" />
+                  </g>
+                  <rect x="67" y="67" width="34" height="34" rx="8" fill="#b85a3a" />
+                  <text x="84" y="82" fill="#fffdf9" font-family="Arial, sans-serif" font-size="9" font-weight="700" text-anchor="middle">DEMO</text>
+                  <text x="84" y="93" fill="#fffdf9" font-family="Arial, sans-serif" font-size="8" text-anchor="middle">演示</text>
+                </svg>
+                <div id="qrOverlay" class="qr-overlay" hidden>
+                  <span id="overlayIcon" class="overlay-icon" aria-hidden="true">✓</span>
+                  <span id="overlayText">已扫码</span>
+                </div>
+              </div>
+
+              <div class="qr-status">
+                <div class="status-line" aria-live="polite" aria-atomic="true">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <h3 id="qrStatusTitle">等待扫码</h3>
+                </div>
+                <p id="qrStatusDescription">请使用下方按钮模拟手机扫码</p>
+                <p id="countdown" class="countdown" aria-hidden="true">120 秒后过期</p>
+              </div>
+
+              <div id="waitingActions" class="qr-actions">
+                <button id="scanButton" class="primary" type="button">模拟扫码</button>
+                <button id="expireButton" class="secondary" type="button">模拟过期</button>
+                <button id="resetButton" class="text-button wide" type="button">刷新二维码</button>
+              </div>
+              <div id="scannedActions" class="qr-actions" hidden>
+                <button id="confirmButton" class="primary" type="button">模拟确认登录</button>
+                <button id="rescanButton" class="secondary" type="button">重新扫码</button>
+                <button id="expireScannedButton" class="secondary" type="button">模拟过期</button>
+              </div>
+              <div id="expiredActions" class="qr-actions" hidden>
+                <button id="refreshButton" class="primary" type="button">刷新二维码</button>
+              </div>
+              <p class="qr-help">状态演示：待扫码 → 已扫码待确认 → 登录成功<br />二维码仅在当前面板计时，切换标签后重新开始。</p>
+            </section>
+
+            <footer class="card-footer">纯前端本地模拟 · 不发送真实凭据 · 不接入第三方平台</footer>
+          </div>
+
+          <section id="successView" class="success-view" aria-labelledby="successTitle" hidden>
+            <span class="success-badge">已通过本地模拟认证</span>
+            <h2 id="successTitle">登录成功</h2>
+            <p id="successDescription">欢迎进入 AI Workspace，本次会话仅用于前端演示。</p>
+            <dl class="session-panel">
+              <div class="session-row"><dt>当前账号</dt><dd id="sessionAccount">-</dd></div>
+              <div class="session-row"><dt>登录时间</dt><dd id="sessionTime">-</dd></div>
+              <div class="session-row"><dt>登录方式</dt><dd id="sessionMethod">-</dd></div>
+              <div class="session-row"><dt>记住账号</dt><dd id="sessionRemember">-</dd></div>
+            </dl>
+            <button id="logoutButton" class="secondary full" type="button">退出并返回登录页</button>
+          </section>
+        </section>
+      </main>
+      <p class="prototype-caption">交互原型仅用于需求评审；正式页面开发以 PRD 与验收清单为准。</p>
+      <div id="globalAnnouncement" class="sr-only" aria-live="polite"></div>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const QR_SECONDS = 120;
+        const STORAGE_KEYS = {
+          rememberedAccount: "ai_workspace_remembered_account",
+          session: "ai_workspace_demo_session"
+        };
+        const $ = (id) => document.getElementById(id);
+        const tabs = [$("accountTab"), $("qrTab")];
+        let activeTab = "account";
+        let qrState = "WAITING";
+        let remaining = QR_SECONDS;
+        let deadline = 0;
+        let ticker = null;
+        let confirmation = null;
+        let currentMethod = "account";
+
+        function readStorage(key) {
+          try { return window.localStorage.getItem(key); } catch { return null; }
+        }
+        function writeStorage(key, value) {
+          try { window.localStorage.setItem(key, value); } catch { /* 存储不可用时仍可演示 */ }
+        }
+        function removeStorage(key) {
+          try { window.localStorage.removeItem(key); } catch { /* 存储不可用时仍可演示 */ }
+        }
+        function announce(message) {
+          $("globalAnnouncement").textContent = message;
+        }
+        function clearQrTasks() {
+          if (ticker !== null) window.clearInterval(ticker);
+          if (confirmation !== null) window.clearTimeout(confirmation);
+          ticker = null;
+          confirmation = null;
+        }
+
+        function renderQr() {
+          $("qrFrame").dataset.state = qrState;
+          const isWaiting = qrState === "WAITING";
+          const isScanned = qrState === "SCANNED";
+          const isConfirming = qrState === "CONFIRMING";
+          const isExpired = qrState === "EXPIRED";
+          $("waitingActions").hidden = !isWaiting;
+          $("scannedActions").hidden = !(isScanned || isConfirming);
+          $("expiredActions").hidden = !isExpired;
+          $("qrOverlay").hidden = isWaiting;
+          $("confirmButton").disabled = isConfirming;
+          $("rescanButton").disabled = isConfirming;
+          $("expireScannedButton").disabled = isConfirming;
+          $("confirmButton").textContent = isConfirming ? "正在确认登录…" : "模拟确认登录";
+          $("countdown").hidden = isConfirming;
+          $("countdown").textContent = isExpired ? "二维码已失效" : `${remaining} 秒后过期`;
+
+          const content = {
+            WAITING: ["等待扫码", "请使用下方按钮模拟手机扫码"],
+            SCANNED: ["扫描成功", "请在手机上确认登录（点击按钮模拟）"],
+            CONFIRMING: ["正在确认登录…", "正在进行本地模拟，请稍候"],
+            EXPIRED: ["二维码已过期", "请刷新二维码后重新体验"]
+          }[qrState];
+          $("qrStatusTitle").textContent = content[0];
+          $("qrStatusDescription").textContent = content[1];
+          $("overlayText").textContent = isScanned ? "已扫码" : isConfirming ? "确认中" : "二维码已过期";
+          $("overlayIcon").textContent = isScanned ? "✓" : isConfirming ? "…" : "↻";
+        }
+
+        function expireQr() {
+          if (activeTab !== "qr" || !["WAITING", "SCANNED"].includes(qrState)) return;
+          clearQrTasks();
+          remaining = 0;
+          qrState = "EXPIRED";
+          renderQr();
+          announce("二维码已过期，请刷新二维码");
+        }
+
+        function tick() {
+          if (activeTab !== "qr" || !["WAITING", "SCANNED"].includes(qrState)) return;
+          remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+          if (remaining === 0) { expireQr(); return; }
+          renderQr();
+        }
+
+        function startTicker() {
+          if (ticker !== null) window.clearInterval(ticker);
+          deadline = Date.now() + remaining * 1000;
+          ticker = window.setInterval(tick, 500);
+        }
+
+        function startQr() {
+          clearQrTasks();
+          qrState = "WAITING";
+          remaining = QR_SECONDS;
+          renderQr();
+          startTicker();
+        }
+
+        function setTab(next, moveFocus = false) {
+          if (!['account', 'qr'].includes(next)) return;
+          if (activeTab === "qr" && next !== "qr") clearQrTasks();
+          activeTab = next;
+          const accountActive = next === "account";
+          $("accountTab").setAttribute("aria-selected", String(accountActive));
+          $("qrTab").setAttribute("aria-selected", String(!accountActive));
+          $("accountTab").tabIndex = accountActive ? 0 : -1;
+          $("qrTab").tabIndex = accountActive ? -1 : 0;
+          $("accountPanel").hidden = !accountActive;
+          $("qrPanel").hidden = accountActive;
+          if (!accountActive) startQr();
+          if (moveFocus) $(accountActive ? "accountTab" : "qrTab").focus();
+        }
+
+        tabs.forEach((tab, index) => {
+          tab.addEventListener("click", () => setTab(index === 0 ? "account" : "qr"));
+          tab.addEventListener("keydown", (event) => {
+            let nextIndex = null;
+            if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+            if (event.key === "ArrowLeft") nextIndex = (index + tabs.length - 1) % tabs.length;
+            if (event.key === "Home") nextIndex = 0;
+            if (event.key === "End") nextIndex = tabs.length - 1;
+            if (nextIndex === null) return;
+            event.preventDefault();
+            setTab(nextIndex === 0 ? "account" : "qr", true);
+          });
+        });
+
+        $("scanButton").addEventListener("click", () => {
+          if (activeTab !== "qr" || qrState !== "WAITING") return;
+          qrState = "SCANNED";
+          renderQr();
+          announce("扫描成功，请确认登录");
+        });
+        [$("expireButton"), $("expireScannedButton")].forEach((button) => button.addEventListener("click", expireQr));
+        [$("resetButton"), $("refreshButton"), $("rescanButton")].forEach((button) => {
+          button.addEventListener("click", () => {
+            if (activeTab !== "qr" || qrState === "CONFIRMING") return;
+            startQr();
+            announce("二维码已刷新");
+          });
+        });
+        $("confirmButton").addEventListener("click", () => {
+          if (activeTab !== "qr" || qrState !== "SCANNED") return;
+          if (ticker !== null) window.clearInterval(ticker);
+          ticker = null;
+          qrState = "CONFIRMING";
+          renderQr();
+          confirmation = window.setTimeout(() => {
+            confirmation = null;
+            if (activeTab !== "qr" || qrState !== "CONFIRMING") return;
+            showSuccess("qr");
+          }, 500);
+        });
+
+        function showAccountAlert(message) {
+          $("accountAlert").textContent = message;
+          $("accountAlert").hidden = !message;
+        }
+        function validateAccount() {
+          const value = $("account").value.trim();
+          let message = "";
+          if (!value) message = "请输入账号或邮箱";
+          else if (value.includes("@") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) message = "请输入有效的邮箱格式";
+          else if (!value.includes("@") && value.length < 2) message = "账号长度至少为 2 个字符";
+          $("accountError").textContent = message;
+          $("account").setAttribute("aria-invalid", String(Boolean(message)));
+          return message;
+        }
+        function validatePassword() {
+          const value = $("password").value;
+          const message = !value ? "请输入密码" : value.length < 6 ? "密码长度不能少于 6 位" : "";
+          $("passwordError").textContent = message;
+          $("password").setAttribute("aria-invalid", String(Boolean(message)));
+          return message;
+        }
+        $("account").addEventListener("blur", validateAccount);
+        $("password").addEventListener("blur", validatePassword);
+        $("account").addEventListener("input", () => { if ($("accountError").textContent) validateAccount(); showAccountAlert(""); });
+        $("password").addEventListener("input", () => { if ($("passwordError").textContent) validatePassword(); showAccountAlert(""); });
+        $("passwordToggle").addEventListener("click", () => {
+          const showing = $("password").type === "text";
+          $("password").type = showing ? "password" : "text";
+          $("passwordToggle").textContent = showing ? "显示" : "隐藏";
+          $("passwordToggle").setAttribute("aria-label", showing ? "显示密码" : "隐藏密码");
+          $("passwordToggle").setAttribute("aria-pressed", String(!showing));
+        });
+        $("fillDemo").addEventListener("click", () => {
+          $("account").value = "demo@ai-workspace.dev";
+          $("password").value = "workspace2026";
+          $("remember").checked = true;
+          $("accountError").textContent = "";
+          $("passwordError").textContent = "";
+          showAccountAlert("已填入演示账号，点击“登录工作区”即可体验。 ");
+        });
+        $("forgotButton").addEventListener("click", () => showAccountAlert("纯前端演示未接入找回密码服务，可使用演示账号体验。"));
+        $("loginForm").addEventListener("submit", (event) => {
+          event.preventDefault();
+          showAccountAlert("");
+          if (validateAccount()) { $("account").focus(); return; }
+          if (validatePassword()) { $("password").focus(); return; }
+          $("accountSubmit").disabled = true;
+          $("accountSubmit").textContent = "正在模拟登录…";
+          window.setTimeout(() => {
+            $("accountSubmit").disabled = false;
+            $("accountSubmit").textContent = "登录工作区";
+            showSuccess("account");
+          }, 500);
+        });
+
+        function showSuccess(method) {
+          clearQrTasks();
+          currentMethod = method;
+          const isQr = method === "qr";
+          const session = {
+            account: isQr ? "qr-demo@ai-workspace.dev" : $("account").value.trim(),
+            remember: isQr ? false : $("remember").checked,
+            loggedInAt: new Date().toLocaleString("zh-CN", { hour12: false }),
+            loginMethod: method
+          };
+          if (!isQr && session.remember) writeStorage(STORAGE_KEYS.rememberedAccount, session.account);
+          if (!isQr && !session.remember) removeStorage(STORAGE_KEYS.rememberedAccount);
+          writeStorage(STORAGE_KEYS.session, JSON.stringify(session));
+          renderSuccess(session);
+        }
+        function renderSuccess(session) {
+          currentMethod = session.loginMethod === "qr" ? "qr" : "account";
+          $("sessionAccount").textContent = session.account;
+          $("sessionTime").textContent = session.loggedInAt;
+          $("sessionMethod").textContent = currentMethod === "qr" ? "扫码登录（模拟）" : "账号密码（模拟）";
+          $("sessionRemember").textContent = session.remember ? "已开启" : "未开启";
+          $("successDescription").textContent = currentMethod === "qr"
+            ? "本次为扫码登录前端模拟，未进行真实身份认证。"
+            : "欢迎进入 AI Workspace，本次会话仅用于前端演示。";
+          $("loginView").hidden = true;
+          $("successView").hidden = false;
+          $("logoutButton").focus();
+        }
+        $("logoutButton").addEventListener("click", () => {
+          removeStorage(STORAGE_KEYS.session);
+          $("successView").hidden = true;
+          $("loginView").hidden = false;
+          $("password").value = "";
+          setTab(currentMethod === "qr" ? "qr" : "account", true);
+        });
+
+        const remembered = readStorage(STORAGE_KEYS.rememberedAccount);
+        if (remembered) {
+          $("account").value = remembered;
+          $("remember").checked = true;
+        }
+        const rawSession = readStorage(STORAGE_KEYS.session);
+        if (rawSession) {
+          try {
+            const session = JSON.parse(rawSession);
+            if (session && session.account && session.loggedInAt) renderSuccess(session);
+            else removeStorage(STORAGE_KEYS.session);
+          } catch { removeStorage(STORAGE_KEYS.session); }
+        }
+        renderQr();
+      })();
+    </script>
+  </body>
+</html>
