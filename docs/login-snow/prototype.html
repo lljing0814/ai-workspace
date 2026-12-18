@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>登录页动态飘雪背景 · 产品原型</title>
+    <style>
+      :root {
+        --bg: #f6f3ec;
+        --surface: #fffdf9;
+        --surface-muted: #f2ede3;
+        --ink: #171a1c;
+        --ink-secondary: #585f64;
+        --ink-muted: #747e85;
+        --border: rgba(23, 26, 28, 0.12);
+        --border-strong: rgba(23, 26, 28, 0.24);
+        --accent: #b85a3a;
+        --accent-soft: rgba(184, 90, 58, 0.12);
+        --snow: 105, 126, 145;
+        --radius-lg: 20px;
+        --radius-md: 12px;
+        --font-display: "Iowan Old Style", "Palatino Linotype", "Songti SC", Georgia, serif;
+        --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: "SFMono-Regular", Consolas, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        min-width: 320px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        line-height: 1.55;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+
+      .ambient-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .grid-layer {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(23, 26, 28, 0.045) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(23, 26, 28, 0.045) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 100%);
+      }
+      .glow { position: absolute; border-radius: 50%; filter: blur(88px); opacity: 0.55; }
+      .glow-primary {
+        width: 440px; height: 440px; top: -140px; right: -80px;
+        background: radial-gradient(circle, rgba(184, 90, 58, 0.24), transparent 70%);
+      }
+      .glow-secondary {
+        width: 500px; height: 500px; bottom: -180px; left: -120px;
+        background: radial-gradient(circle, rgba(31, 92, 74, 0.16), transparent 70%);
+      }
+      .snow-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        min-height: 100svh;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 48px) 104px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(340px, 440px);
+        gap: clamp(36px, 6vw, 84px);
+        align-items: center;
+      }
+      .brand-pane { display: flex; flex-direction: column; gap: 36px; }
+      .brand-mark { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .mark-emblem {
+        width: 38px; height: 38px; border-radius: 10px;
+        display: grid; place-items: center;
+        background: var(--ink); color: var(--surface);
+        font-size: 18px; font-weight: 700;
+      }
+      .mark-text { font-weight: 650; }
+      .env-pill, .eyebrow, .spec-item dt, .prototype-kicker {
+        font-family: var(--font-mono);
+        letter-spacing: 0.08em;
+      }
+      .env-pill {
+        padding: 3px 9px; border: 1px solid rgba(184, 90, 58, 0.22);
+        border-radius: 999px; background: var(--accent-soft);
+        color: var(--accent); font-size: 0.7rem;
+      }
+      .hero-copy { max-width: 480px; }
+      .eyebrow { margin: 0 0 14px; color: var(--ink-muted); font-size: 0.76rem; }
+      .hero-title {
+        margin: 0 0 20px; font-family: var(--font-display);
+        font-size: clamp(2.15rem, 4.1vw, 3.3rem); font-weight: 600;
+        line-height: 1.18; letter-spacing: -0.02em;
+      }
+      .hero-title em { color: var(--accent); font-style: italic; }
+      .hero-desc { margin: 0; color: var(--ink-secondary); line-height: 1.7; }
+      .spec-strip {
+        margin: 0; padding-top: 24px; border-top: 1px solid var(--border);
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+      }
+      .spec-item dt { margin-bottom: 4px; color: var(--ink-muted); font-size: 0.72rem; }
+      .spec-item dd { margin: 0; font-size: 0.88rem; font-weight: 500; }
+
+      .auth-card {
+        position: relative;
+        padding: clamp(26px, 4vw, 38px);
+        border: 1px solid var(--border); border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: 0 1px 2px rgba(23, 26, 28, 0.04), 0 16px 40px -16px rgba(23, 26, 28, 0.14);
+      }
+      .auth-card::before {
+        content: ""; position: absolute; top: 0; left: 28px; right: 28px; height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(184, 90, 58, 0.55), transparent);
+      }
+      .head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .card-title { margin: 0; font-size: 1.48rem; }
+      .card-subtitle { margin: 6px 0 24px; color: var(--ink-secondary); font-size: 0.88rem; }
+      .demo-chip {
+        padding: 5px 10px; border: 1px solid rgba(184, 90, 58, 0.28);
+        border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+        font-size: 0.76rem; white-space: nowrap;
+      }
+      .login-form { display: flex; flex-direction: column; gap: 18px; }
+      .field { display: flex; flex-direction: column; gap: 7px; }
+      .field label { font-size: 0.86rem; font-weight: 550; }
+      .input-wrap { position: relative; }
+      .input-wrap input {
+        width: 100%; height: 46px; padding: 0 14px;
+        border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+        background: #fff; color: var(--ink); outline: none;
+      }
+      .input-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+      .has-action input { padding-right: 46px; }
+      .icon-btn {
+        position: absolute; top: 5px; right: 6px; width: 36px; height: 36px;
+        border: 0; border-radius: 8px; background: transparent; color: var(--ink-secondary);
+      }
+      .form-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .checkbox-label { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-secondary); font-size: 0.85rem; }
+      .text-link { padding: 0; border: 0; background: transparent; color: var(--ink-secondary); font-size: 0.84rem; text-underline-offset: 3px; }
+      .submit-btn {
+        height: 48px; border: 0; border-radius: var(--radius-md);
+        background: var(--ink); color: var(--surface); font-weight: 600;
+      }
+      .prototype-message { min-height: 20px; margin: 0; color: var(--accent); font-size: 0.8rem; }
+      .card-footer {
+        margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--border);
+        color: var(--ink-muted); font-size: 0.77rem; text-align: center;
+      }
+
+      .prototype-dock {
+        position: fixed; right: 16px; bottom: 16px; z-index: 5;
+        width: min(360px, calc(100vw - 32px)); padding: 14px 16px;
+        border: 1px solid rgba(23, 26, 28, 0.16); border-radius: 14px;
+        background: rgba(255, 253, 249, 0.94); box-shadow: 0 10px 32px rgba(23, 26, 28, 0.14);
+        backdrop-filter: blur(12px);
+      }
+      .prototype-kicker { margin: 0 0 4px; color: var(--accent); font-size: 0.68rem; }
+      .prototype-title { margin: 0; font-size: 0.9rem; font-weight: 650; }
+      .prototype-status { margin: 4px 0 10px; color: var(--ink-secondary); font-size: 0.76rem; }
+      .prototype-actions { display: flex; align-items: center; gap: 12px; }
+      .pause-btn {
+        padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+        background: var(--surface); color: var(--ink); font-size: 0.78rem;
+      }
+      .pause-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+      .prototype-actions span { color: var(--ink-muted); font-size: 0.7rem; }
+      .prototype-details { margin-top: 10px; color: var(--ink-secondary); font-size: 0.74rem; }
+      .prototype-details summary { cursor: pointer; color: var(--ink); }
+      .prototype-details ul { margin: 8px 0 0; padding-left: 18px; }
+
+      @media (max-width: 900px) {
+        .shell { grid-template-columns: 1fr; gap: 28px; align-content: center; padding-top: 32px; }
+        .brand-pane { gap: 20px; }
+      }
+      @media (max-width: 560px) {
+        .shell { padding-bottom: 24px; }
+        .spec-strip { grid-template-columns: 1fr; gap: 12px; }
+        .head-row { align-items: flex-start; flex-direction: column; }
+        .prototype-dock {
+          position: relative; right: auto; bottom: auto;
+          width: auto; margin: 0 12px 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="grid-layer"></div>
+      <div class="glow glow-primary"></div>
+      <div class="glow glow-secondary"></div>
+      <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+    </div>
+
+    <main class="shell">
+      <section class="brand-pane" aria-label="工作区介绍">
+        <header class="brand-mark">
+          <span class="mark-emblem" aria-hidden="true">A</span>
+          <span class="mark-text">AI Workspace</span>
+          <span class="env-pill">SNOW PROTOTYPE</span>
+        </header>
+        <div class="hero-copy">
+          <p class="eyebrow">01 / ACCESS PORTAL</p>
+          <h1 class="hero-title">专注你的每一次<br /><em>协作与构建</em></h1>
+          <p class="hero-desc">在现有浅色品牌背景上叠加均匀、舒缓的三层飘雪。雪花只存在于内容后方，不遮挡登录信息，也不响应鼠标或触摸。</p>
+        </div>
+        <dl class="spec-strip">
+          <div class="spec-item"><dt>密度</dt><dd>适中 · 均匀</dd></div>
+          <div class="spec-item"><dt>运动</dt><dd>缓慢下落 · 轻微横摆</dd></div>
+          <div class="spec-item"><dt>可访问性</dt><dd>减少动态效果时关闭</dd></div>
+        </dl>
+      </section>
+
+      <section aria-label="登录卡片原型">
+        <div class="auth-card">
+          <div class="head-row">
+            <h2 class="card-title">欢迎回来</h2>
+            <button type="button" id="fillDemoBtn" class="demo-chip">填入演示账号</button>
+          </div>
+          <p class="card-subtitle">登录卡片与现有页面保持一致，飘雪位于卡片后方</p>
+          <form id="loginForm" class="login-form">
+            <div class="field">
+              <label for="account">账号或邮箱</label>
+              <div class="input-wrap"><input id="account" name="account" autocomplete="username" placeholder="例如：alex@workspace.dev" /></div>
+            </div>
+            <div class="field">
+              <label for="password">密码</label>
+              <div class="input-wrap has-action">
+                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入登录密码" />
+                <button type="button" id="togglePasswordBtn" class="icon-btn" aria-label="显示密码" aria-pressed="false">◉</button>
+              </div>
+            </div>
+            <div class="form-meta">
+              <label class="checkbox-label"><input type="checkbox" /> 记住我的账号</label>
+              <button type="button" class="text-link">忘记密码？</button>
+            </div>
+            <button type="submit" class="submit-btn">登录工作区</button>
+            <p id="prototypeMessage" class="prototype-message" aria-live="polite"></p>
+          </form>
+          <footer class="card-footer">原型不执行真实登录 · 不发送任何凭据</footer>
+        </div>
+      </section>
+    </main>
+
+    <aside class="prototype-dock" aria-label="原型评审工具">
+      <p class="prototype-kicker">PROTOTYPE ONLY / 不进入正式页面</p>
+      <p class="prototype-title">动态飘雪背景评审工具</p>
+      <p id="prototypeStatus" class="prototype-status" aria-live="polite">正在初始化飘雪…</p>
+      <div class="prototype-actions">
+        <button type="button" id="pauseSnowBtn" class="pause-btn">暂停飘雪</button>
+        <span>可调整窗口尺寸查看响应式密度</span>
+      </div>
+      <details class="prototype-details">
+        <summary>查看设计参数</summary>
+        <ul>
+          <li>目标密度：约 1 片 / 18,000 px²；桌面 40–88 片，移动端 16–24 片。</li>
+          <li>远 / 中 / 近层占比 45% / 35% / 20%，尺寸、速度与透明度逐层增加。</li>
+          <li>雪花使用低饱和灰蓝色，避免纯白雪花在浅色背景上不可见。</li>
+          <li>系统开启“减少动态效果”时自动关闭飘雪；切到后台时暂停动画。</li>
+        </ul>
+      </details>
+    </aside>
+
+    <script>
+      (() => {
+        const canvas = document.getElementById("snowCanvas");
+        const pauseButton = document.getElementById("pauseSnowBtn");
+        const status = document.getElementById("prototypeStatus");
+        const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const context = canvas.getContext("2d");
+        const state = {
+          width: 0,
+          height: 0,
+          flakes: [],
+          paused: false,
+          reduced: motionQuery.matches,
+          frameId: null,
+          lastTime: 0,
+        };
+        const layers = [
+          { until: 0.45, diameter: [1.5, 2.5], speed: [18, 28], opacity: [0.28, 0.42], sway: [5, 8] },
+          { until: 0.8, diameter: [2.5, 4], speed: [28, 42], opacity: [0.4, 0.58], sway: [8, 12] },
+          { until: 1, diameter: [4, 5.5], speed: [40, 56], opacity: [0.52, 0.7], sway: [10, 16] },
+        ];
+        const random = (min, max) => min + Math.random() * (max - min);
+        const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+        function targetCount() {
+          const areaBasedCount = Math.round((state.width * state.height) / 18000);
+          if (state.width <= 560) return clamp(areaBasedCount, 16, 24);
+          if (state.width <= 900) return clamp(areaBasedCount, 28, 48);
+          return clamp(areaBasedCount, 40, 88);
+        }
+
+        function createFlake(index, count) {
+          const ratio = (index + 0.5) / count;
+          const layer = layers.find((item) => ratio <= item.until) || layers[2];
+          return {
+            baseX: ((index + Math.random()) / count) * state.width,
+            y: Math.random() * state.height,
+            radius: random(...layer.diameter) / 2,
+            speed: random(...layer.speed),
+            opacity: random(...layer.opacity),
+            sway: random(...layer.sway),
+            period: random(5, 9),
+            phase: Math.random() * Math.PI * 2,
+          };
+        }
+
+        function rebuildSnow() {
+          const count = targetCount();
+          state.flakes = Array.from({ length: count }, (_, index) => createFlake(index, count));
+        }
+
+        function resizeCanvas() {
+          state.width = window.innerWidth;
+          state.height = window.innerHeight;
+          const ratio = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(state.width * ratio);
+          canvas.height = Math.round(state.height * ratio);
+          context.setTransform(ratio, 0, 0, ratio, 0, 0);
+          rebuildSnow();
+          draw();
+          updateStatus();
+        }
+
+        function draw() {
+          context.clearRect(0, 0, state.width, state.height);
+          const seconds = performance.now() / 1000;
+          for (const flake of state.flakes) {
+            const x = flake.baseX + Math.sin((seconds / flake.period) * Math.PI * 2 + flake.phase) * flake.sway;
+            context.beginPath();
+            context.arc(x, flake.y, flake.radius, 0, Math.PI * 2);
+            context.fillStyle = `rgba(105, 126, 145, ${flake.opacity})`;
+            context.fill();
+          }
+        }
+
+        function animate(now) {
+          state.frameId = null;
+          if (state.paused || state.reduced || document.hidden) return;
+          const delta = Math.min((now - state.lastTime) / 1000, 0.05);
+          state.lastTime = now;
+          for (const flake of state.flakes) {
+            flake.y += flake.speed * delta;
+            if (flake.y - flake.radius > state.height) {
+              flake.y = random(-70, -8);
+              flake.baseX = Math.random() * state.width;
+            }
+          }
+          draw();
+          state.frameId = window.requestAnimationFrame(animate);
+        }
+
+        function stopAnimation() {
+          if (state.frameId !== null) window.cancelAnimationFrame(state.frameId);
+          state.frameId = null;
+        }
+
+        function startAnimation() {
+          if (state.paused || state.reduced || document.hidden || state.frameId !== null) return;
+          state.lastTime = performance.now();
+          state.frameId = window.requestAnimationFrame(animate);
+        }
+
+        function updateStatus() {
+          canvas.hidden = state.reduced;
+          pauseButton.disabled = state.reduced;
+          pauseButton.textContent = state.paused ? "继续飘雪" : "暂停飘雪";
+          if (state.reduced) {
+            status.textContent = "已遵循系统“减少动态效果”设置，飘雪已关闭";
+          } else {
+            status.textContent = `${state.paused ? "已暂停" : "播放中"} · 当前 ${state.flakes.length} 片 · 三层景深 · 无交互拦截`;
+          }
+        }
+
+        document.getElementById("fillDemoBtn").addEventListener("click", () => {
+          document.getElementById("account").value = "demo@ai-workspace.dev";
+          document.getElementById("password").value = "workspace2026";
+        });
+        document.getElementById("togglePasswordBtn").addEventListener("click", (event) => {
+          const password = document.getElementById("password");
+          const show = password.type === "password";
+          password.type = show ? "text" : "password";
+          event.currentTarget.setAttribute("aria-pressed", String(show));
+          event.currentTarget.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+        });
+        document.getElementById("loginForm").addEventListener("submit", (event) => {
+          event.preventDefault();
+          document.getElementById("prototypeMessage").textContent = "原型仅演示背景动效，不执行真实登录。";
+        });
+
+        if (!context) {
+          canvas.hidden = true;
+          pauseButton.disabled = true;
+          status.textContent = "当前浏览器不支持 Canvas，登录原型仍可正常使用";
+          return;
+        }
+
+        pauseButton.addEventListener("click", () => {
+          state.paused = !state.paused;
+          if (state.paused) stopAnimation();
+          else startAnimation();
+          updateStatus();
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) stopAnimation();
+          else startAnimation();
+        });
+        motionQuery.addEventListener("change", (event) => {
+          state.reduced = event.matches;
+          if (state.reduced) stopAnimation();
+          else startAnimation();
+          updateStatus();
+        });
+        window.addEventListener("resize", resizeCanvas);
+
+        resizeCanvas();
+        updateStatus();
+        startAnimation();
+      })();
+    </script>
+  </body>
+</html>
