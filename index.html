@@ -271,6 +271,67 @@
       </section>
     </main>
 
+    <footer class="site-footer" aria-label="AI Workspace 品牌信息">
+      <div class="footer-inner">
+        <div class="footer-main">
+          <section class="footer-brand" aria-labelledby="footerAboutTitle">
+            <div class="brand-mark">
+              <span class="mark-emblem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8" />
+                  <rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" />
+                  <rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" />
+                  <circle cx="17" cy="17" r="4" stroke="currentColor" stroke-width="1.8" />
+                </svg>
+              </span>
+              <span class="mark-text">AI Workspace</span>
+            </div>
+            <h2 id="footerAboutTitle" class="footer-title">关于 AI Workspace</h2>
+            <p class="footer-description">
+              AI Workspace 是面向团队协作与知识构建的一体化工作区，让成员从统一入口访问工作内容，专注于每一次协作与创造。
+            </p>
+          </section>
+
+          <nav class="footer-nav" aria-labelledby="footerNavTitle">
+            <h2 id="footerNavTitle" class="footer-nav-title">快速入口</h2>
+            <button type="button" class="footer-link" data-dialog="productDialog">产品概览</button>
+            <button type="button" class="footer-link" data-dialog="helpDialog">登录帮助</button>
+          </nav>
+        </div>
+
+        <div class="footer-meta">
+          <p>© <span id="copyrightYear">2026</span> AI Workspace</p>
+          <p class="footer-tagline">让协作，从统一入口开始</p>
+        </div>
+      </div>
+    </footer>
+
+    <dialog id="productDialog" class="info-dialog" aria-labelledby="productDialogTitle">
+      <p class="dialog-eyebrow">PRODUCT OVERVIEW</p>
+      <h2 id="productDialogTitle" class="dialog-title">关于 AI Workspace</h2>
+      <p class="dialog-copy">
+        一个为团队协作与知识构建设计的工作区入口。你可以在这里统一管理访问流程，并以简洁、连贯的方式开始每天的工作。
+      </p>
+      <p class="dialog-copy dialog-note">当前仓库为纯前端静态演示，页面不会向远程服务器发送登录凭据。</p>
+      <div class="dialog-actions">
+        <button type="button" class="dialog-close" data-close-dialog>我知道了</button>
+      </div>
+    </dialog>
+
+    <dialog id="helpDialog" class="info-dialog" aria-labelledby="helpDialogTitle">
+      <p class="dialog-eyebrow">SIGN-IN SUPPORT</p>
+      <h2 id="helpDialogTitle" class="dialog-title">登录帮助</h2>
+      <ol class="help-list">
+        <li>账号或邮箱不能为空。</li>
+        <li>密码至少包含 6 位字符。</li>
+        <li>可点击“填入演示账号”快速体验本地模拟登录。</li>
+        <li>“记住我的账号”仅将账号保存在当前浏览器中。</li>
+      </ol>
+      <div class="dialog-actions">
+        <button type="button" class="dialog-close" data-close-dialog>我知道了</button>
+      </div>
+    </dialog>
+
     <script src="./script.js"></script>
   </body>
 </html>

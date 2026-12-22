@@ -24,6 +24,7 @@
   const sessionAccount = document.getElementById("sessionAccount");
   const sessionTime = document.getElementById("sessionTime");
   const sessionRemember = document.getElementById("sessionRemember");
+  const dialogTriggers = new WeakMap();
 
   function readStorage(key) {
     try {
@@ -141,6 +142,13 @@
     }
   }
 
+  function openInfoDialog(dialogId, trigger) {
+    const dialog = document.getElementById(dialogId);
+    dialogTriggers.set(dialog, trigger);
+    trigger.focus({ preventScroll: true });
+    dialog.showModal();
+  }
+
   togglePasswordBtn.addEventListener("click", () => {
     const isHidden = passwordInput.type === "password";
     passwordInput.type = isHidden ? "text" : "password";
@@ -162,10 +170,7 @@
   });
 
   forgotBtn.addEventListener("click", () => {
-    showAlert(
-      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号与 6 位以上密码即可登录。",
-      "info"
-    );
+    openInfoDialog("helpDialog", forgotBtn);
   });
 
   accountInput.addEventListener("blur", () => {
@@ -240,6 +245,47 @@
     rememberMeInput.checked = Boolean(remembered);
     renderLoginView();
   });
+
+  document.querySelectorAll("[data-dialog]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      openInfoDialog(trigger.dataset.dialog, trigger);
+    });
+  });
+
+  document.querySelectorAll(".info-dialog").forEach((dialog) => {
+    dialog.querySelector("[data-close-dialog]").addEventListener("click", () => {
+      dialog.close();
+    });
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) {
+        return;
+      }
+
+      const bounds = dialog.getBoundingClientRect();
+      const clickedBackdrop =
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom;
+
+      if (clickedBackdrop) {
+        dialog.close();
+      }
+    });
+
+    dialog.addEventListener("close", () => {
+      const trigger = dialogTriggers.get(dialog);
+      dialogTriggers.delete(dialog);
+      if (trigger && document.contains(trigger)) {
+        trigger.focus({ preventScroll: true });
+      }
+    });
+  });
+
+  document.getElementById("copyrightYear").textContent = String(
+    new Date().getFullYear()
+  );
 
   restoreInitialState();
 })();
