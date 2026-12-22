@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="AI Workspace 登录页底部公司简介高保真原型，无外部依赖。"
+    />
+    <title>登录页公司简介原型 · AI Workspace</title>
+    <style>
+      :root {
+        --bg: #f6f3ec;
+        --surface: #fffdf9;
+        --surface-muted: #f2ede3;
+        --ink: #171a1c;
+        --ink-secondary: #585f64;
+        --ink-muted: #737a7f;
+        --border: rgba(23, 26, 28, 0.12);
+        --border-strong: rgba(23, 26, 28, 0.24);
+        --accent: #a84e31;
+        --accent-soft: rgba(184, 90, 58, 0.12);
+        --success: #1f5c4a;
+        --success-soft: rgba(31, 92, 74, 0.1);
+        --danger: #a83229;
+        --danger-soft: rgba(180, 57, 47, 0.08);
+        --radius-lg: 20px;
+        --radius-md: 12px;
+        --radius-sm: 8px;
+        --shadow-card:
+          0 1px 2px rgba(23, 26, 28, 0.04),
+          0 16px 40px -16px rgba(23, 26, 28, 0.14);
+        --font-display:
+          "Iowan Old Style", "Palatino Linotype", "Songti SC",
+          "Noto Serif SC", Georgia, serif;
+        --font-sans:
+          "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono:
+          "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas,
+          monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      [hidden],
+      .is-hidden {
+        display: none !important;
+      }
+
+      html {
+        min-width: 320px;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid rgba(168, 78, 49, 0.28);
+        outline-offset: 3px;
+      }
+
+      .ambient-bg {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      .grid-layer {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(23, 26, 28, 0.045) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(23, 26, 28, 0.045) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(
+          ellipse 85% 80% at 50% 45%,
+          #000 35%,
+          transparent 100%
+        );
+      }
+
+      .glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(88px);
+        opacity: 0.55;
+      }
+
+      .glow-primary {
+        width: 440px;
+        height: 440px;
+        top: -140px;
+        right: -80px;
+        background: radial-gradient(circle, rgba(184, 90, 58, 0.24), transparent 70%);
+      }
+
+      .glow-secondary {
+        width: 500px;
+        height: 500px;
+        bottom: -180px;
+        left: -120px;
+        background: radial-gradient(circle, rgba(31, 92, 74, 0.16), transparent 70%);
+      }
+
+      .page {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .shell {
+        flex: 1;
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 48px);
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(340px, 440px);
+        gap: clamp(36px, 6vw, 84px);
+        align-items: center;
+      }
+
+      .brand-pane {
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .mark-emblem {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 auto;
+        border-radius: 10px;
+        background: var(--ink);
+        color: var(--surface);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 18px -6px rgba(23, 26, 28, 0.45);
+      }
+
+      .mark-text {
+        font-weight: 650;
+        font-size: 1rem;
+        letter-spacing: -0.01em;
+      }
+
+      .env-pill {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid rgba(184, 90, 58, 0.22);
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+
+      .hero-copy {
+        max-width: 480px;
+      }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        letter-spacing: 0.14em;
+        color: var(--ink-muted);
+      }
+
+      .hero-title {
+        margin: 0 0 20px;
+        font-family: var(--font-display);
+        font-size: clamp(2.15rem, 4.1vw, 3.3rem);
+        font-weight: 600;
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-title em {
+        font-style: italic;
+        color: var(--accent);
+      }
+
+      .hero-desc {
+        margin: 0;
+        font-size: 0.98rem;
+        color: var(--ink-secondary);
+        line-height: 1.7;
+      }
+
+      .spec-strip {
+        margin: 0;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .spec-item dt {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+        margin-bottom: 4px;
+        letter-spacing: 0.04em;
+      }
+
+      .spec-item dd {
+        margin: 0;
+        font-size: 0.88rem;
+        font-weight: 500;
+      }
+
+      .auth-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: clamp(26px, 4vw, 38px);
+        box-shadow: var(--shadow-card);
+        position: relative;
+      }
+
+      .auth-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 28px;
+        right: 28px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(184, 90, 58, 0.55), transparent);
+        border-radius: 999px;
+      }
+
+      .card-head {
+        margin-bottom: 24px;
+      }
+
+      .head-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+
+      .card-title {
+        margin: 0;
+        font-size: 1.48rem;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+
+      .card-subtitle {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--ink-secondary);
+      }
+
+      .demo-chip {
+        appearance: none;
+        min-height: 32px;
+        border: 1px solid rgba(184, 90, 58, 0.28);
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.76rem;
+        font-weight: 550;
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .demo-chip:hover {
+        background: rgba(184, 90, 58, 0.18);
+        border-color: rgba(184, 90, 58, 0.45);
+      }
+
+      .form-alert {
+        margin-bottom: 18px;
+        padding: 11px 14px;
+        border-radius: var(--radius-sm);
+        font-size: 0.85rem;
+        line-height: 1.5;
+        border: 1px solid rgba(180, 57, 47, 0.24);
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .label-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .field-label {
+        font-size: 0.86rem;
+        font-weight: 550;
+      }
+
+      .field-hint {
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+      }
+
+      .input-wrap {
+        position: relative;
+      }
+
+      .input-wrap input {
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background: #fff;
+        color: var(--ink);
+        font-size: 0.94rem;
+        outline: none;
+      }
+
+      .input-wrap.has-action input {
+        padding-right: 46px;
+      }
+
+      .input-wrap input::placeholder {
+        color: var(--ink-muted);
+      }
+
+      .input-wrap input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+
+      .input-wrap input[aria-invalid="true"] {
+        border-color: var(--danger);
+        background: #fffafa;
+      }
+
+      .icon-btn {
+        position: absolute;
+        top: 50%;
+        right: 7px;
+        transform: translateY(-50%);
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface-muted);
+        color: var(--ink);
+      }
+
+      .field-error {
+        margin: 0;
+        min-height: 18px;
+        font-size: 0.78rem;
+        color: var(--danger);
+      }
+
+      .form-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: -2px;
+      }
+
+      .checkbox-label {
+        min-height: 32px;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 0.85rem;
+        color: var(--ink-secondary);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .checkbox-label input {
+        width: 17px;
+        height: 17px;
+        margin: 0;
+        accent-color: var(--ink);
+      }
+
+      .text-link {
+        min-height: 32px;
+        appearance: none;
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-size: 0.84rem;
+        color: var(--ink-secondary);
+        cursor: pointer;
+        text-decoration: underline;
+        text-decoration-color: rgba(23, 26, 28, 0.25);
+        text-underline-offset: 3px;
+      }
+
+      .text-link:hover {
+        color: var(--accent);
+      }
+
+      .submit-btn,
+      .secondary-btn,
+      .dialog-close {
+        min-height: 48px;
+        border-radius: var(--radius-md);
+        font-size: 0.94rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .submit-btn {
+        width: 100%;
+        margin-top: 4px;
+        border: none;
+        background: var(--ink);
+        color: var(--surface);
+        box-shadow: 0 10px 22px -12px rgba(23, 26, 28, 0.65);
+      }
+
+      .submit-btn:hover {
+        background: #272b2f;
+      }
+
+      .card-footer {
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 0.77rem;
+        color: var(--ink-muted);
+      }
+
+      .dot {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: var(--ink-muted);
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: var(--success-soft);
+        color: var(--success);
+        font-size: 0.78rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--success);
+      }
+
+      .success-title {
+        margin: 0 0 8px;
+        font-size: 1.5rem;
+      }
+
+      .success-desc {
+        margin: 0 0 22px;
+        font-size: 0.9rem;
+        color: var(--ink-secondary);
+      }
+
+      .session-panel {
+        margin: 0 0 24px;
+        padding: 16px 18px;
+        border-radius: var(--radius-md);
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+      }
+
+      .session-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        font-size: 0.86rem;
+      }
+
+      .session-row + .session-row {
+        margin-top: 12px;
+      }
+
+      .session-row dt {
+        color: var(--ink-muted);
+      }
+
+      .session-row dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+        text-align: right;
+      }
+
+      .secondary-btn {
+        width: 100%;
+        border: 1px solid var(--border-strong);
+        background: transparent;
+        color: var(--ink);
+      }
+
+      /* 本需求新增：页面级品牌页脚 */
+      .site-footer {
+        background: rgba(242, 237, 227, 0.92);
+        border-top: 1px solid var(--border);
+      }
+
+      .footer-inner {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 32px clamp(20px, 4vw, 48px) 24px;
+      }
+
+      .footer-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(140px, auto);
+        gap: 48px;
+        align-items: start;
+      }
+
+      .footer-brand {
+        max-width: 560px;
+      }
+
+      .footer-brand .brand-mark {
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .footer-brand .mark-emblem {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+      }
+
+      .footer-title {
+        margin: 0 0 6px;
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      .footer-description {
+        margin: 0;
+        max-width: 560px;
+        color: var(--ink-secondary);
+        font-size: 0.88rem;
+        line-height: 1.7;
+      }
+
+      .footer-nav-title {
+        margin: 0 0 8px;
+        color: var(--ink);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .footer-nav {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .footer-link {
+        appearance: none;
+        min-height: 44px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--ink-secondary);
+        font-size: 0.86rem;
+        text-align: left;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .footer-link::after {
+        content: "↗";
+        color: var(--ink-muted);
+        font-size: 0.78rem;
+        transform: rotate(-45deg);
+        transition: transform 140ms ease;
+      }
+
+      .footer-link:hover {
+        color: var(--accent);
+      }
+
+      .footer-link:hover::after {
+        transform: rotate(-45deg) translateX(2px);
+      }
+
+      .footer-meta {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        color: var(--ink-secondary);
+        font-size: 0.8rem;
+      }
+
+      .footer-meta p {
+        margin: 0;
+      }
+
+      .footer-tagline {
+        color: var(--ink-muted);
+      }
+
+      /* 页脚入口对话框 */
+      .info-dialog {
+        width: min(480px, calc(100vw - 40px));
+        max-height: min(680px, calc(100vh - 40px));
+        margin: auto;
+        padding: 28px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 28px 80px -24px rgba(23, 26, 28, 0.35);
+      }
+
+      .info-dialog::backdrop {
+        background: rgba(23, 26, 28, 0.38);
+        backdrop-filter: blur(3px);
+      }
+
+      .dialog-eyebrow {
+        margin: 0 0 8px;
+        color: var(--accent);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+      }
+
+      .dialog-title {
+        margin: 0 0 16px;
+        font-size: 1.35rem;
+        line-height: 1.35;
+      }
+
+      .dialog-copy {
+        margin: 0;
+        color: var(--ink-secondary);
+        font-size: 0.9rem;
+        line-height: 1.75;
+      }
+
+      .dialog-copy + .dialog-copy {
+        margin-top: 12px;
+      }
+
+      .dialog-note {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        background: var(--surface-muted);
+        font-size: 0.82rem;
+      }
+
+      .help-list {
+        margin: 0;
+        padding-left: 1.3rem;
+        color: var(--ink-secondary);
+        font-size: 0.9rem;
+        line-height: 1.75;
+      }
+
+      .help-list li + li {
+        margin-top: 8px;
+      }
+
+      .dialog-actions {
+        margin-top: 24px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .dialog-close {
+        min-width: 112px;
+        min-height: 44px;
+        padding: 0 18px;
+        border: none;
+        background: var(--ink);
+        color: var(--surface);
+      }
+
+      .dialog-close:hover {
+        background: #272b2f;
+      }
+
+      @media (max-width: 900px) {
+        .shell {
+          grid-template-columns: 1fr;
+          gap: 28px;
+          align-content: center;
+          padding-top: 32px;
+          padding-bottom: 40px;
+        }
+
+        .brand-pane {
+          gap: 20px;
+        }
+
+        .spec-strip {
+          padding-top: 18px;
+        }
+
+        .footer-main {
+          gap: 32px;
+        }
+
+        .footer-brand {
+          max-width: 480px;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .spec-strip {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .head-row {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .footer-inner {
+          padding: 28px 20px 24px;
+        }
+
+        .footer-main {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+
+        .footer-meta {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .info-dialog {
+          padding: 24px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .footer-link::after {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="grid-layer"></div>
+      <div class="glow glow-primary"></div>
+      <div class="glow glow-secondary"></div>
+    </div>
+
+    <div class="page">
+      <main class="shell">
+        <section class="brand-pane" aria-label="工作区介绍">
+          <header class="brand-mark">
+            <span class="mark-emblem" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8" />
+                <rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" />
+                <rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" />
+                <circle cx="17" cy="17" r="4" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+            </span>
+            <span class="mark-text">AI Workspace</span>
+            <span class="env-pill">LOCAL PREVIEW</span>
+          </header>
+
+          <div class="hero-copy">
+            <p class="eyebrow">01 / ACCESS PORTAL</p>
+            <h1 class="hero-title">专注你的每一次<br /><em>协作与构建</em></h1>
+            <p class="hero-desc">
+              纯前端静态登录入口，内置表单校验、密码显隐切换与本地会话状态演示，无需绑定后端服务即可验证完整登录交互流程。
+            </p>
+          </div>
+
+          <dl class="spec-strip">
+            <div class="spec-item">
+              <dt>运行模式</dt>
+              <dd>纯前端离线模拟</dd>
+            </div>
+            <div class="spec-item">
+              <dt>校验规则</dt>
+              <dd>账号必填 · 密码 ≥ 6 位</dd>
+            </div>
+            <div class="spec-item">
+              <dt>状态保存</dt>
+              <dd>浏览器本地存储</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="auth-pane" aria-label="登录卡片">
+          <div class="auth-card">
+            <div id="loginView" class="view">
+              <div class="card-head">
+                <div class="head-row">
+                  <h2 class="card-title">欢迎回来</h2>
+                  <button type="button" id="fillDemoBtn" class="demo-chip">填入演示账号</button>
+                </div>
+                <p class="card-subtitle">请输入任意有效账号与密码完成本地模拟登录</p>
+              </div>
+
+              <div id="formAlert" class="form-alert" role="alert" aria-live="polite" hidden></div>
+
+              <form id="loginForm" class="login-form" novalidate>
+                <div class="field">
+                  <label class="field-label" for="account">账号或邮箱</label>
+                  <div class="input-wrap">
+                    <input
+                      id="account"
+                      name="account"
+                      type="text"
+                      autocomplete="username"
+                      placeholder="例如：alex@workspace.dev 或 alex"
+                      aria-describedby="accountError"
+                      required
+                    />
+                  </div>
+                  <p id="accountError" class="field-error" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label class="field-label" for="password">密码</label>
+                    <span class="field-hint">至少 6 位字符</span>
+                  </div>
+                  <div class="input-wrap has-action">
+                    <input
+                      id="password"
+                      name="password"
+                      type="password"
+                      autocomplete="current-password"
+                      placeholder="请输入登录密码"
+                      aria-describedby="passwordError"
+                      required
+                    />
+                    <button
+                      type="button"
+                      id="togglePasswordBtn"
+                      class="icon-btn"
+                      aria-label="显示密码"
+                      aria-pressed="false"
+                    >
+                      <svg id="eyeOpenIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M2.5 12C4.5 7.8 8 5.5 12 5.5C16 5.5 19.5 7.8 21.5 12C19.5 16.2 16 18.5 12 18.5C8 18.5 4.5 16.2 2.5 12Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7" />
+                      </svg>
+                      <svg id="eyeClosedIcon" class="is-hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M3 3L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                        <path d="M10.6 6C11.06 5.88 11.52 5.82 12 5.82C16 5.82 19.5 8.1 21.5 12C20.72 13.53 19.72 14.84 18.54 15.88M14.12 14.12C13.58 14.66 12.83 15 12 15C10.34 15 9 13.66 9 12C9 11.17 9.34 10.42 9.88 9.88M6.53 8.12C4.88 9.18 3.5 10.69 2.5 12C4.5 16.2 8 18.5 12 18.5C13.43 18.5 14.79 18.18 16.02 17.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
+                  <p id="passwordError" class="field-error" aria-live="polite"></p>
+                </div>
+
+                <div class="form-meta">
+                  <label class="checkbox-label">
+                    <input id="rememberMe" name="rememberMe" type="checkbox" />
+                    <span>记住我的账号</span>
+                  </label>
+                  <button type="button" id="forgotBtn" class="text-link">忘记密码？</button>
+                </div>
+
+                <button type="submit" class="submit-btn">登录工作区</button>
+              </form>
+
+              <footer class="card-footer">
+                <span>前端演示模式</span>
+                <span class="dot" aria-hidden="true"></span>
+                <span>不会向任何远程服务器发送凭据</span>
+              </footer>
+            </div>
+
+            <div id="successView" class="view" hidden>
+              <div class="status-badge">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>已通过本地模拟认证</span>
+              </div>
+              <h2 class="success-title">登录成功</h2>
+              <p class="success-desc">欢迎进入 <strong>AI Workspace</strong>，当前会话仅保存在本地浏览器中。</p>
+              <dl class="session-panel">
+                <div class="session-row">
+                  <dt>当前账号</dt>
+                  <dd id="sessionAccount">-</dd>
+                </div>
+                <div class="session-row">
+                  <dt>登录时间</dt>
+                  <dd id="sessionTime">-</dd>
+                </div>
+                <div class="session-row">
+                  <dt>记住账号</dt>
+                  <dd id="sessionRemember">-</dd>
+                </div>
+              </dl>
+              <button type="button" id="logoutBtn" class="secondary-btn">退出并返回登录页</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer" aria-label="AI Workspace 品牌信息">
+        <div class="footer-inner">
+          <div class="footer-main">
+            <section class="footer-brand" aria-labelledby="footerAboutTitle">
+              <div class="brand-mark">
+                <span class="mark-emblem" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8" />
+                    <rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" />
+                    <rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" />
+                    <circle cx="17" cy="17" r="4" stroke="currentColor" stroke-width="1.8" />
+                  </svg>
+                </span>
+                <span class="mark-text">AI Workspace</span>
+              </div>
+              <h2 id="footerAboutTitle" class="footer-title">关于 AI Workspace</h2>
+              <p class="footer-description">
+                AI Workspace 是面向团队协作与知识构建的一体化工作区，让成员从统一入口访问工作内容，专注于每一次协作与创造。
+              </p>
+            </section>
+
+            <nav class="footer-nav" aria-labelledby="footerNavTitle">
+              <h2 id="footerNavTitle" class="footer-nav-title">快速入口</h2>
+              <button type="button" class="footer-link" data-dialog="productDialog">产品概览</button>
+              <button type="button" class="footer-link" data-dialog="helpDialog">登录帮助</button>
+            </nav>
+          </div>
+
+          <div class="footer-meta">
+            <p>© <span id="copyrightYear">2026</span> AI Workspace</p>
+            <p class="footer-tagline">让协作，从统一入口开始</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <dialog id="productDialog" class="info-dialog" aria-labelledby="productDialogTitle">
+      <p class="dialog-eyebrow">PRODUCT OVERVIEW</p>
+      <h2 id="productDialogTitle" class="dialog-title">关于 AI Workspace</h2>
+      <p class="dialog-copy">
+        一个为团队协作与知识构建设计的工作区入口。你可以在这里统一管理访问流程，并以简洁、连贯的方式开始每天的工作。
+      </p>
+      <p class="dialog-copy dialog-note">当前仓库为纯前端静态演示，页面不会向远程服务器发送登录凭据。</p>
+      <div class="dialog-actions">
+        <button type="button" class="dialog-close" data-close-dialog>我知道了</button>
+      </div>
+    </dialog>
+
+    <dialog id="helpDialog" class="info-dialog" aria-labelledby="helpDialogTitle">
+      <p class="dialog-eyebrow">SIGN-IN SUPPORT</p>
+      <h2 id="helpDialogTitle" class="dialog-title">登录帮助</h2>
+      <ol class="help-list">
+        <li>账号或邮箱不能为空。</li>
+        <li>密码至少包含 6 位字符。</li>
+        <li>可点击“填入演示账号”快速体验本地模拟登录。</li>
+        <li>“记住我的账号”仅将账号保存在当前浏览器中。</li>
+      </ol>
+      <div class="dialog-actions">
+        <button type="button" class="dialog-close" data-close-dialog>我知道了</button>
+      </div>
+    </dialog>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const byId = (id) => document.getElementById(id);
+        const loginForm = byId("loginForm");
+        const account = byId("account");
+        const password = byId("password");
+        const rememberMe = byId("rememberMe");
+        const formAlert = byId("formAlert");
+
+        byId("copyrightYear").textContent = String(new Date().getFullYear());
+
+        byId("fillDemoBtn").addEventListener("click", () => {
+          account.value = "alex@workspace.dev";
+          password.value = "workspace2026";
+          account.removeAttribute("aria-invalid");
+          password.removeAttribute("aria-invalid");
+          byId("accountError").textContent = "";
+          byId("passwordError").textContent = "";
+          formAlert.hidden = true;
+          password.focus();
+        });
+
+        byId("togglePasswordBtn").addEventListener("click", (event) => {
+          const button = event.currentTarget;
+          const showPassword = password.type === "password";
+          password.type = showPassword ? "text" : "password";
+          button.setAttribute("aria-label", showPassword ? "隐藏密码" : "显示密码");
+          button.setAttribute("aria-pressed", String(showPassword));
+          byId("eyeOpenIcon").classList.toggle("is-hidden", showPassword);
+          byId("eyeClosedIcon").classList.toggle("is-hidden", !showPassword);
+        });
+
+        loginForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const accountValue = account.value.trim();
+          const accountError = accountValue ? "" : "请输入账号或邮箱。";
+          const passwordError = password.value.length >= 6 ? "" : "密码至少需要 6 位字符。";
+
+          byId("accountError").textContent = accountError;
+          byId("passwordError").textContent = passwordError;
+          account.setAttribute("aria-invalid", String(Boolean(accountError)));
+          password.setAttribute("aria-invalid", String(Boolean(passwordError)));
+
+          if (accountError || passwordError) {
+            formAlert.textContent = "请检查标红的登录信息后再试。";
+            formAlert.hidden = false;
+            (accountError ? account : password).focus();
+            return;
+          }
+
+          formAlert.hidden = true;
+          byId("sessionAccount").textContent = accountValue;
+          byId("sessionTime").textContent = new Date().toLocaleString("zh-CN");
+          byId("sessionRemember").textContent = rememberMe.checked ? "是" : "否";
+          byId("loginView").hidden = true;
+          byId("successView").hidden = false;
+          byId("logoutBtn").focus();
+        });
+
+        byId("logoutBtn").addEventListener("click", () => {
+          password.value = "";
+          byId("successView").hidden = true;
+          byId("loginView").hidden = false;
+          account.focus();
+        });
+
+        byId("forgotBtn").addEventListener("click", (event) => {
+          const dialog = byId("helpDialog");
+          dialog.triggerElement = event.currentTarget;
+          event.currentTarget.focus({ preventScroll: true });
+          dialog.showModal();
+        });
+
+        document.querySelectorAll("[data-dialog]").forEach((trigger) => {
+          trigger.addEventListener("click", () => {
+            const dialog = byId(trigger.dataset.dialog);
+            dialog.triggerElement = trigger;
+            trigger.focus({ preventScroll: true });
+            dialog.showModal();
+          });
+        });
+
+        document.querySelectorAll(".info-dialog").forEach((dialog) => {
+          dialog.querySelector("[data-close-dialog]").addEventListener("click", () => dialog.close());
+
+          dialog.addEventListener("click", (event) => {
+            if (event.target !== dialog) return;
+            const bounds = dialog.getBoundingClientRect();
+            const outside =
+              event.clientX < bounds.left ||
+              event.clientX > bounds.right ||
+              event.clientY < bounds.top ||
+              event.clientY > bounds.bottom;
+            if (outside) dialog.close();
+          });
+
+          dialog.addEventListener("close", () => {
+            const trigger = dialog.triggerElement;
+            dialog.triggerElement = null;
+            if (trigger && document.contains(trigger)) trigger.focus({ preventScroll: true });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
