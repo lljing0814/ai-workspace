@@ -3,12 +3,26 @@
     rememberedAccount: "ai_workspace_remembered_account",
     session: "ai_workspace_demo_session",
   };
+  const CODE_LIFETIME_MS = 5 * 60_000;
+  const CODE_RESEND_DELAY_MS = 60_000;
 
   const loginView = document.getElementById("loginView");
   const successView = document.getElementById("successView");
+  const successTitle = document.getElementById("successTitle");
   const loginForm = document.getElementById("loginForm");
+  const phoneLoginForm = document.getElementById("phoneLoginForm");
+  const accountLoginBtn = document.getElementById("accountLoginBtn");
+  const phoneLoginBtn = document.getElementById("phoneLoginBtn");
+  const accountLoginHint = document.getElementById("accountLoginHint");
+  const phoneLoginHint = document.getElementById("phoneLoginHint");
   const accountInput = document.getElementById("account");
   const passwordInput = document.getElementById("password");
+  const phoneInput = document.getElementById("phone");
+  const phoneCodeInput = document.getElementById("phoneCode");
+  const phoneError = document.getElementById("phoneError");
+  const phoneCodeError = document.getElementById("phoneCodeError");
+  const phoneCodeStatus = document.getElementById("phoneCodeStatus");
+  const sendCodeBtn = document.getElementById("sendCodeBtn");
   const rememberMeInput = document.getElementById("rememberMe");
   const accountError = document.getElementById("accountError");
   const passwordError = document.getElementById("passwordError");
@@ -24,6 +38,10 @@
   const sessionAccount = document.getElementById("sessionAccount");
   const sessionTime = document.getElementById("sessionTime");
   const sessionRemember = document.getElementById("sessionRemember");
+
+  let phoneChallenge = null;
+  let resendAt = 0;
+  let resendTimer;
 
   function readStorage(key) {
     try {
@@ -97,8 +115,71 @@
 
   function setLoading(isLoading) {
     submitBtn.disabled = isLoading;
+    phoneLoginBtn.disabled = isLoading;
     submitBtn.classList.toggle("is-loading", isLoading);
     submitLabel.textContent = isLoading ? "正在模拟登录..." : "登录工作区";
+  }
+
+  function selectLoginMethod(usePhone) {
+    accountLoginBtn.setAttribute("aria-pressed", String(!usePhone));
+    phoneLoginBtn.setAttribute("aria-pressed", String(usePhone));
+    loginForm.hidden = usePhone;
+    accountLoginHint.hidden = usePhone;
+    fillDemoBtn.hidden = usePhone;
+    phoneLoginForm.hidden = !usePhone;
+    phoneLoginHint.hidden = !usePhone;
+    clearAlert();
+  }
+
+  function validatePhone(phone) {
+    let message = "";
+    if (!phone) {
+      message = "请输入手机号";
+    } else if (!/^1[3-9][0-9]{9}$/.test(phone)) {
+      message = "请输入有效的中国大陆 11 位手机号";
+    }
+    setFieldError(phoneInput, phoneError, message);
+    if (message) {
+      phoneInput.focus();
+    }
+    return !message;
+  }
+
+  function validatePhoneCode(phone, code) {
+    if (!code) return "请输入验证码";
+    if (!/^[0-9]{6}$/.test(code)) return "请输入 6 位数字验证码";
+    if (!phoneChallenge) return "请先获取验证码";
+    if (phoneChallenge.phone !== phone) return "请为当前手机号获取验证码";
+    if (Date.now() >= phoneChallenge.expiresAt) return "验证码已过期，请重新获取";
+    if (phoneChallenge.code !== code) return "验证码错误，请检查后重试";
+    return "";
+  }
+
+  function updateResendButton() {
+    const seconds = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+    sendCodeBtn.disabled = seconds > 0;
+    if (seconds > 0) {
+      sendCodeBtn.textContent = `${seconds} 秒后重发`;
+      return;
+    }
+    window.clearInterval(resendTimer);
+    sendCodeBtn.removeAttribute("aria-label");
+    sendCodeBtn.textContent = resendAt ? "重新获取" : "获取验证码";
+  }
+
+  function clearPhoneCode() {
+    phoneCodeInput.value = "";
+    phoneCodeStatus.textContent = "";
+    setFieldError(phoneCodeInput, phoneCodeError, "");
+  }
+
+  function resetPhoneLogin() {
+    phoneChallenge = null;
+    resendAt = 0;
+    phoneInput.value = "";
+    setFieldError(phoneInput, phoneError, "");
+    clearPhoneCode();
+    updateResendButton();
   }
 
   function renderSession(session) {
@@ -109,13 +190,25 @@
     successView.hidden = false;
   }
 
+  function startSession(account, remember) {
+    const session = {
+      account,
+      remember,
+      loggedInAt: new Date().toLocaleString("zh-CN", { hour12: false }),
+    };
+    writeStorage(STORAGE_KEYS.session, JSON.stringify(session));
+    renderSession(session);
+    successTitle.focus();
+  }
+
   function renderLoginView() {
     successView.hidden = true;
     loginView.hidden = false;
+    resetPhoneLogin();
+    selectLoginMethod(false);
     passwordInput.value = "";
     setFieldError(accountInput, accountError, "");
     setFieldError(passwordInput, passwordError, "");
-    clearAlert();
     accountInput.focus();
   }
 
@@ -168,6 +261,59 @@
     );
   });
 
+  accountLoginBtn.addEventListener("click", () => selectLoginMethod(false));
+  phoneLoginBtn.addEventListener("click", () => selectLoginMethod(true));
+
+  phoneInput.addEventListener("input", () => {
+    setFieldError(phoneInput, phoneError, "");
+    clearPhoneCode();
+  });
+
+  phoneCodeInput.addEventListener("input", () => {
+    setFieldError(phoneCodeInput, phoneCodeError, "");
+  });
+
+  sendCodeBtn.addEventListener("click", () => {
+    const now = Date.now();
+    if (now < resendAt) return;
+
+    const phone = phoneInput.value.trim();
+    if (!validatePhone(phone)) return;
+
+    // 每次重发都更换演示码。
+    const previousCode = phoneChallenge?.code;
+    const value = Math.floor(Math.random() * 1_000_000);
+    let code = String(value).padStart(6, "0");
+    if (code === previousCode) {
+      code = String((value + 1) % 1_000_000).padStart(6, "0");
+    }
+    phoneChallenge = { phone, code, expiresAt: now + CODE_LIFETIME_MS };
+    resendAt = now + CODE_RESEND_DELAY_MS;
+    clearPhoneCode();
+    phoneCodeStatus.textContent = `演示验证码为 ${code}，5 分钟内有效。`;
+    window.clearInterval(resendTimer);
+    sendCodeBtn.setAttribute("aria-label", "验证码重发冷却中");
+    updateResendButton();
+    resendTimer = window.setInterval(updateResendButton, 1000);
+    phoneCodeInput.focus();
+  });
+
+  phoneLoginForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const phone = phoneInput.value.trim();
+    if (!validatePhone(phone)) return;
+
+    const message = validatePhoneCode(phone, phoneCodeInput.value);
+    setFieldError(phoneCodeInput, phoneCodeError, message);
+    if (message) {
+      phoneCodeInput.focus();
+      return;
+    }
+
+    resetPhoneLogin();
+    startSession(phone, false);
+  });
+
   accountInput.addEventListener("blur", () => {
     setFieldError(accountInput, accountError, validateAccount(accountInput.value));
   });
@@ -192,6 +338,7 @@
 
   loginForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (submitBtn.disabled) return;
     clearAlert();
 
     const accountMsg = validateAccount(accountInput.value);
@@ -221,15 +368,8 @@
         removeStorage(STORAGE_KEYS.rememberedAccount);
       }
 
-      const session = {
-        account,
-        remember,
-        loggedInAt: new Date().toLocaleString("zh-CN", { hour12: false }),
-      };
-
-      writeStorage(STORAGE_KEYS.session, JSON.stringify(session));
       setLoading(false);
-      renderSession(session);
+      startSession(account, remember);
     }, 550);
   });
 

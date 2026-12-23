@@ -73,7 +73,7 @@
             <em>协作与构建</em>
           </h1>
           <p class="hero-desc">
-            纯前端静态登录入口，内置表单校验、密码显隐切换与本地会话状态演示，无需绑定后端服务即可验证完整登录交互流程。
+            使用账号密码或手机验证码体验登录流程，会话仅保存在当前浏览器。
           </p>
         </div>
 
@@ -84,7 +84,7 @@
           </div>
           <div class="spec-item">
             <dt>校验规则</dt>
-            <dd>账号必填 · 密码 ≥ 6 位</dd>
+            <dd>密码至少 6 位 · 验证码为 6 位数字</dd>
           </div>
           <div class="spec-item">
             <dt>状态保存</dt>
@@ -109,7 +109,15 @@
                   填入演示账号
                 </button>
               </div>
-              <p class="card-subtitle">请输入任意有效账号与密码完成本地模拟登录</p>
+              <p id="accountLoginHint" class="card-subtitle">请输入任意有效账号与密码完成本地模拟登录</p>
+              <p id="phoneLoginHint" class="card-subtitle" hidden>验证码会直接显示在此页面，无需接收短信</p>
+            </div>
+
+            <div class="login-methods" role="group" aria-label="登录方式">
+              <button type="button" id="accountLoginBtn" class="secondary-btn"
+                      aria-pressed="true" aria-controls="loginForm">账号密码</button>
+              <button type="button" id="phoneLoginBtn" class="secondary-btn"
+                      aria-pressed="false" aria-controls="phoneLoginForm">手机验证码</button>
             </div>
 
             <div
@@ -227,6 +235,48 @@
               </button>
             </form>
 
+            <form id="phoneLoginForm" class="login-form" aria-label="手机验证码登录" novalidate hidden>
+              <div class="field">
+                <label class="field-label" for="phone">手机号</label>
+                <div class="input-wrap">
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    autocomplete="tel-national"
+                    placeholder="请输入中国大陆手机号"
+                    aria-describedby="phoneError"
+                    required
+                  />
+                </div>
+                <p id="phoneError" class="field-error" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="phoneCode">验证码</label>
+                <div class="code-row">
+                  <div class="input-wrap">
+                    <input
+                      id="phoneCode"
+                      name="phoneCode"
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="one-time-code"
+                      maxlength="6"
+                      placeholder="6 位数字"
+                      aria-describedby="phoneCodeError"
+                      required
+                    />
+                  </div>
+                  <button type="button" id="sendCodeBtn" class="secondary-btn">获取验证码</button>
+                </div>
+                <p id="phoneCodeError" class="field-error" aria-live="polite"></p>
+                <p id="phoneCodeStatus" class="code-status" role="status"></p>
+              </div>
+
+              <button type="submit" class="submit-btn">登录工作区</button>
+            </form>
+
             <footer class="card-footer">
               <span>前端演示模式</span>
               <span class="dot" aria-hidden="true"></span>
@@ -241,7 +291,7 @@
               <span>已通过本地模拟认证</span>
             </div>
 
-            <h2 class="success-title">登录成功</h2>
+            <h2 id="successTitle" class="success-title" tabindex="-1">登录成功</h2>
             <p class="success-desc">
               欢迎进入 <strong>AI Workspace</strong>，当前会话仅保存在本地浏览器中。
             </p>
