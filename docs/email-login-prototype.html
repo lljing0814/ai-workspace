@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="AI Workspace 邮箱登录纯前端交互原型，不发送任何远程认证请求"
+    />
+    <title>邮箱登录 · AI Workspace 原型</title>
+    <style>
+      :root {
+        --bg: #f6f3ec;
+        --surface: #fffdf9;
+        --surface-muted: #f2ede3;
+        --ink: #171a1c;
+        --ink-secondary: #585f64;
+        --ink-muted: #747b80;
+        --border: rgba(23, 26, 28, 0.12);
+        --border-strong: rgba(23, 26, 28, 0.24);
+        --accent: #b85a3a;
+        --accent-soft: rgba(184, 90, 58, 0.12);
+        --success: #1f5c4a;
+        --success-soft: rgba(31, 92, 74, 0.1);
+        --danger: #b4392f;
+        --danger-soft: rgba(180, 57, 47, 0.08);
+        --radius-lg: 20px;
+        --radius-md: 12px;
+        --radius-sm: 8px;
+        --shadow-card: 0 1px 2px rgba(23, 26, 28, 0.04),
+          0 16px 40px -16px rgba(23, 26, 28, 0.14);
+        --font-display: "Iowan Old Style", "Palatino Linotype", "Songti SC",
+          "Noto Serif SC", Georgia, serif;
+        --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo,
+          Consolas, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      [hidden],
+      .is-hidden {
+        display: none !important;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      .ambient-bg {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      .grid-layer {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(
+            to right,
+            rgba(23, 26, 28, 0.045) 1px,
+            transparent 1px
+          ),
+          linear-gradient(to bottom, rgba(23, 26, 28, 0.045) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(
+          ellipse 85% 80% at 50% 45%,
+          #000 35%,
+          transparent 100%
+        );
+      }
+
+      .glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(88px);
+        opacity: 0.55;
+      }
+
+      .glow-primary {
+        width: 440px;
+        height: 440px;
+        top: -140px;
+        right: -80px;
+        background: radial-gradient(circle, rgba(184, 90, 58, 0.24), transparent 70%);
+      }
+
+      .glow-secondary {
+        width: 500px;
+        height: 500px;
+        bottom: -180px;
+        left: -120px;
+        background: radial-gradient(circle, rgba(31, 92, 74, 0.16), transparent 70%);
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 48px);
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(340px, 440px);
+        gap: clamp(36px, 6vw, 84px);
+        align-items: center;
+      }
+
+      .brand-pane {
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .mark-emblem {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--ink);
+        color: var(--surface);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 18px -6px rgba(23, 26, 28, 0.45);
+      }
+
+      .mark-text {
+        font-weight: 650;
+        font-size: 1rem;
+        letter-spacing: -0.01em;
+      }
+
+      .env-pill {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid rgba(184, 90, 58, 0.22);
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+
+      .hero-copy {
+        max-width: 480px;
+      }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        letter-spacing: 0.14em;
+        color: var(--ink-muted);
+      }
+
+      .hero-title {
+        margin: 0 0 20px;
+        font-family: var(--font-display);
+        font-size: clamp(2.15rem, 4.1vw, 3.3rem);
+        font-weight: 600;
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-title em {
+        font-style: italic;
+        color: var(--accent);
+      }
+
+      .hero-desc {
+        margin: 0;
+        font-size: 0.98rem;
+        color: var(--ink-secondary);
+        line-height: 1.7;
+      }
+
+      .spec-strip {
+        margin: 0;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .spec-item dt {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+        margin-bottom: 4px;
+        letter-spacing: 0.04em;
+      }
+
+      .spec-item dd {
+        margin: 0;
+        font-size: 0.88rem;
+        font-weight: 500;
+      }
+
+      .auth-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: clamp(26px, 4vw, 38px);
+        box-shadow: var(--shadow-card);
+        position: relative;
+      }
+
+      .auth-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 28px;
+        right: 28px;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(184, 90, 58, 0.55),
+          transparent
+        );
+        border-radius: 999px;
+      }
+
+      .card-head {
+        margin-bottom: 24px;
+      }
+
+      .head-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+
+      .card-title {
+        margin: 0;
+        font-size: 1.48rem;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+
+      .card-subtitle {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--ink-secondary);
+      }
+
+      .demo-chip {
+        appearance: none;
+        border: 1px solid rgba(184, 90, 58, 0.28);
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.76rem;
+        font-weight: 550;
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background-color 160ms ease, transform 160ms ease,
+          border-color 160ms ease;
+        white-space: nowrap;
+      }
+
+      .demo-chip:hover {
+        background: rgba(184, 90, 58, 0.18);
+        border-color: rgba(184, 90, 58, 0.45);
+      }
+
+      .demo-chip:active {
+        transform: scale(0.97);
+      }
+
+      .form-alert {
+        margin-bottom: 18px;
+        padding: 11px 14px;
+        border-radius: var(--radius-sm);
+        font-size: 0.85rem;
+        line-height: 1.5;
+        border: 1px solid transparent;
+      }
+
+      .form-alert.is-info {
+        background: var(--surface-muted);
+        border-color: var(--border);
+        color: var(--ink-secondary);
+      }
+
+      .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .label-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .field-label {
+        font-size: 0.86rem;
+        font-weight: 550;
+      }
+
+      .field-hint {
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+      }
+
+      .input-wrap {
+        position: relative;
+      }
+
+      .input-wrap input {
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background: #fff;
+        color: var(--ink);
+        font-size: 0.94rem;
+        outline: none;
+        transition: border-color 160ms ease, box-shadow 160ms ease,
+          background-color 160ms ease;
+      }
+
+      .input-wrap.has-action input {
+        padding-right: 46px;
+      }
+
+      .input-wrap input::placeholder {
+        color: var(--ink-muted);
+      }
+
+      .input-wrap input:hover {
+        border-color: rgba(23, 26, 28, 0.4);
+      }
+
+      .input-wrap input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+
+      .input-wrap input[aria-invalid="true"] {
+        border-color: var(--danger);
+        background: #fffafa;
+      }
+
+      .input-wrap input[aria-invalid="true"]:focus {
+        box-shadow: 0 0 0 3px var(--danger-soft);
+      }
+
+      .icon-btn {
+        position: absolute;
+        top: 50%;
+        right: 7px;
+        transform: translateY(-50%);
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface-muted);
+        color: var(--ink);
+      }
+
+      .field-error {
+        margin: 0;
+        min-height: 18px;
+        font-size: 0.78rem;
+        color: var(--danger);
+      }
+
+      .form-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: -2px;
+      }
+
+      .checkbox-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 0.85rem;
+        color: var(--ink-secondary);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .checkbox-label input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+
+      .checkbox-box {
+        width: 17px;
+        height: 17px;
+        border-radius: 5px;
+        border: 1.5px solid var(--border-strong);
+        background: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+      }
+
+      .checkbox-box::after {
+        content: "";
+        width: 9px;
+        height: 5px;
+        border-left: 1.8px solid #fff;
+        border-bottom: 1.8px solid #fff;
+        transform: rotate(-45deg) translate(0.5px, -1px) scale(0);
+        transition: transform 140ms ease;
+      }
+
+      .checkbox-label input:checked + .checkbox-box {
+        background: var(--ink);
+        border-color: var(--ink);
+      }
+
+      .checkbox-label input:checked + .checkbox-box::after {
+        transform: rotate(-45deg) translate(0.5px, -1px) scale(1);
+      }
+
+      .checkbox-label input:focus-visible + .checkbox-box {
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+
+      .text-link {
+        appearance: none;
+        border: none;
+        background: transparent;
+        padding: 0;
+        color: var(--ink-secondary);
+        font-size: 0.84rem;
+        cursor: pointer;
+        text-decoration: underline;
+        text-decoration-color: rgba(23, 26, 28, 0.25);
+        text-underline-offset: 3px;
+      }
+
+      .text-link:hover {
+        color: var(--accent);
+        text-decoration-color: var(--accent);
+      }
+
+      .submit-btn,
+      .secondary-btn {
+        width: 100%;
+        height: 48px;
+        border-radius: var(--radius-md);
+        font-size: 0.94rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: transform 150ms ease, background-color 160ms ease,
+          border-color 160ms ease;
+      }
+
+      .submit-btn {
+        margin-top: 4px;
+        border: none;
+        background: var(--ink);
+        color: var(--surface);
+        box-shadow: 0 10px 22px -12px rgba(23, 26, 28, 0.65);
+      }
+
+      .submit-btn:hover:not(:disabled) {
+        background: #272b2f;
+        transform: translateY(-1px);
+      }
+
+      .submit-btn:disabled {
+        cursor: wait;
+        opacity: 0.85;
+      }
+
+      .btn-spinner {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 253, 249, 0.35);
+        border-top-color: var(--surface);
+        display: none;
+        animation: spin 700ms linear infinite;
+      }
+
+      .submit-btn.is-loading .btn-spinner {
+        display: inline-block;
+      }
+
+      .secondary-btn {
+        border: 1px solid var(--border-strong);
+        background: transparent;
+        color: var(--ink);
+      }
+
+      .secondary-btn:hover {
+        background: var(--surface-muted);
+        border-color: rgba(23, 26, 28, 0.38);
+      }
+
+      .card-footer {
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 0.77rem;
+        color: var(--ink-muted);
+        text-align: center;
+      }
+
+      .card-footer .dot {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: var(--ink-muted);
+        flex: 0 0 auto;
+      }
+
+      .success-view {
+        animation: fadeSlideIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: var(--success-soft);
+        color: var(--success);
+        font-size: 0.78rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--success);
+      }
+
+      .success-title {
+        margin: 0 0 8px;
+        font-size: 1.5rem;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        outline: none;
+      }
+
+      .success-desc {
+        margin: 0 0 22px;
+        font-size: 0.9rem;
+        color: var(--ink-secondary);
+      }
+
+      .session-panel {
+        margin: 0 0 24px;
+        padding: 16px 18px;
+        border-radius: var(--radius-md);
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .session-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        font-size: 0.86rem;
+      }
+
+      .session-row dt {
+        color: var(--ink-muted);
+        flex: 0 0 auto;
+      }
+
+      .session-row dd {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        font-weight: 500;
+        word-break: break-all;
+        text-align: right;
+      }
+
+      .reveal {
+        animation: fadeSlideIn 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: var(--delay, 0ms);
+      }
+
+      @keyframes fadeSlideIn {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 900px) {
+        .shell {
+          grid-template-columns: 1fr;
+          gap: 28px;
+          align-content: center;
+          padding-top: 32px;
+          padding-bottom: 40px;
+        }
+
+        .brand-pane {
+          gap: 20px;
+        }
+
+        .spec-strip {
+          padding-top: 18px;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .spec-strip {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .head-row {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .form-meta {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+
+        .card-footer {
+          flex-wrap: wrap;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .reveal,
+        .success-view,
+        .btn-spinner {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="grid-layer"></div>
+      <div class="glow glow-primary"></div>
+      <div class="glow glow-secondary"></div>
+    </div>
+
+    <main class="shell">
+      <section class="brand-pane" aria-label="工作区介绍">
+        <header class="brand-mark reveal" style="--delay: 0ms">
+          <span class="mark-emblem" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8" />
+              <rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" />
+              <rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" />
+              <circle cx="17" cy="17" r="4" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+          </span>
+          <span class="mark-text">AI Workspace</span>
+          <span class="env-pill">LOCAL PREVIEW</span>
+        </header>
+
+        <div class="hero-copy reveal" style="--delay: 80ms">
+          <p class="eyebrow">01 / ACCESS PORTAL</p>
+          <h1 class="hero-title">专注你的每一次<br /><em>协作与构建</em></h1>
+          <p class="hero-desc">
+            纯前端静态登录入口，内置邮箱校验、密码显隐切换与本地会话状态演示，无需绑定后端服务即可验证完整登录交互流程。
+          </p>
+        </div>
+
+        <dl class="spec-strip reveal" style="--delay: 160ms">
+          <div class="spec-item">
+            <dt>运行模式</dt>
+            <dd>纯前端离线模拟</dd>
+          </div>
+          <div class="spec-item">
+            <dt>校验规则</dt>
+            <dd>邮箱必填 · 密码 ≥ 6 位</dd>
+          </div>
+          <div class="spec-item">
+            <dt>状态保存</dt>
+            <dd>浏览器本地存储</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="auth-pane reveal" style="--delay: 120ms" aria-label="邮箱登录卡片">
+        <div class="auth-card">
+          <div id="loginView" class="view">
+            <div class="card-head">
+              <div class="head-row">
+                <h2 class="card-title">欢迎回来</h2>
+                <button type="button" id="fillDemoBtn" class="demo-chip" title="填入演示邮箱和密码">
+                  填入演示邮箱
+                </button>
+              </div>
+              <p class="card-subtitle">请输入有效邮箱与密码完成本地模拟登录</p>
+            </div>
+
+            <div id="formAlert" class="form-alert" role="alert" aria-live="polite" hidden></div>
+
+            <form id="loginForm" class="login-form" novalidate>
+              <div class="field">
+                <label class="field-label" for="email">邮箱</label>
+                <div class="input-wrap">
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autocomplete="username"
+                    inputmode="email"
+                    maxlength="254"
+                    placeholder="例如：name@example.com"
+                    aria-describedby="emailError"
+                    required
+                  />
+                </div>
+                <p id="emailError" class="field-error" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <div class="label-row">
+                  <label class="field-label" for="password">密码</label>
+                  <span class="field-hint">至少 6 位字符</span>
+                </div>
+                <div class="input-wrap has-action">
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="请输入登录密码"
+                    aria-describedby="passwordError"
+                    required
+                  />
+                  <button type="button" id="togglePasswordBtn" class="icon-btn" aria-label="显示密码" aria-pressed="false">
+                    <svg id="eyeOpenIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M2.5 12C4.5 7.8 8 5.5 12 5.5C16 5.5 19.5 7.8 21.5 12C19.5 16.2 16 18.5 12 18.5C8 18.5 4.5 16.2 2.5 12Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                      <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7" />
+                    </svg>
+                    <svg id="eyeClosedIcon" class="is-hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M3 3L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                      <path d="M10.6 6C11.06 5.88 11.52 5.82 12 5.82C16 5.82 19.5 8.1 21.5 12C20.72 13.53 19.72 14.84 18.54 15.88M14.12 14.12C13.58 14.66 12.83 15 12 15C10.34 15 9 13.66 9 12C9 11.17 9.34 10.42 9.88 9.88M6.53 8.12C4.88 9.18 3.5 10.69 2.5 12C4.5 16.2 8 18.5 12 18.5C13.43 18.5 14.79 18.18 16.02 17.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+                <p id="passwordError" class="field-error" aria-live="polite"></p>
+              </div>
+
+              <div class="form-meta">
+                <label class="checkbox-label">
+                  <input id="rememberMe" name="rememberMe" type="checkbox" />
+                  <span class="checkbox-box" aria-hidden="true"></span>
+                  <span>记住我的邮箱</span>
+                </label>
+                <button type="button" id="forgotBtn" class="text-link">忘记密码？</button>
+              </div>
+
+              <button type="submit" id="submitBtn" class="submit-btn">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span class="btn-label">登录工作区</span>
+              </button>
+            </form>
+
+            <footer class="card-footer">
+              <span>前端演示模式</span>
+              <span class="dot" aria-hidden="true"></span>
+              <span>不会向任何远程服务器发送凭据</span>
+            </footer>
+          </div>
+
+          <div id="successView" class="view success-view" hidden>
+            <div class="status-badge">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>已通过本地模拟认证</span>
+            </div>
+            <h2 id="successTitle" class="success-title" tabindex="-1">登录成功</h2>
+            <p class="success-desc">
+              欢迎进入 <strong>AI Workspace</strong>，当前会话仅保存在本地浏览器中。
+            </p>
+            <dl class="session-panel">
+              <div class="session-row">
+                <dt>当前邮箱</dt>
+                <dd id="sessionEmail">-</dd>
+              </div>
+              <div class="session-row">
+                <dt>登录时间</dt>
+                <dd id="sessionTime">-</dd>
+              </div>
+              <div class="session-row">
+                <dt>记住邮箱</dt>
+                <dd id="sessionRemember">-</dd>
+              </div>
+            </dl>
+            <div class="success-actions">
+              <button type="button" id="logoutBtn" class="secondary-btn">退出并返回登录页</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const STORAGE_KEYS = {
+          rememberedEmail: "ai_workspace_remembered_email",
+          session: "ai_workspace_email_session",
+        };
+        const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const DEMO_EMAIL = "demo@ai-workspace.dev";
+        const DEMO_PASSWORD = "workspace2026";
+
+        const loginView = document.getElementById("loginView");
+        const successView = document.getElementById("successView");
+        const successTitle = document.getElementById("successTitle");
+        const loginForm = document.getElementById("loginForm");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const rememberMeInput = document.getElementById("rememberMe");
+        const emailError = document.getElementById("emailError");
+        const passwordError = document.getElementById("passwordError");
+        const formAlert = document.getElementById("formAlert");
+        const submitBtn = document.getElementById("submitBtn");
+        const submitLabel = submitBtn.querySelector(".btn-label");
+        const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+        const eyeOpenIcon = document.getElementById("eyeOpenIcon");
+        const eyeClosedIcon = document.getElementById("eyeClosedIcon");
+        const fillDemoBtn = document.getElementById("fillDemoBtn");
+        const forgotBtn = document.getElementById("forgotBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const sessionEmail = document.getElementById("sessionEmail");
+        const sessionTime = document.getElementById("sessionTime");
+        const sessionRemember = document.getElementById("sessionRemember");
+        let isLoading = false;
+
+        function readStorage(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        }
+
+        function writeStorage(key, value) {
+          try {
+            window.localStorage.setItem(key, value);
+          } catch {
+            // 存储不可用时仍允许当前页面完成模拟登录。
+          }
+        }
+
+        function removeStorage(key) {
+          try {
+            window.localStorage.removeItem(key);
+          } catch {
+            // 存储不可用时无需阻断当前页面交互。
+          }
+        }
+
+        function showAlert(message) {
+          formAlert.textContent = message;
+          formAlert.className = "form-alert is-info";
+          formAlert.hidden = false;
+        }
+
+        function clearAlert() {
+          formAlert.textContent = "";
+          formAlert.hidden = true;
+        }
+
+        function setFieldError(inputEl, errorEl, message) {
+          errorEl.textContent = message;
+          if (message) {
+            inputEl.setAttribute("aria-invalid", "true");
+          } else {
+            inputEl.removeAttribute("aria-invalid");
+          }
+        }
+
+        function validateEmail(value) {
+          const trimmed = value.trim();
+          if (!trimmed) {
+            return "请输入邮箱";
+          }
+          if (trimmed.length > 254 || !EMAIL_PATTERN.test(trimmed)) {
+            return "请输入有效的邮箱格式，例如 name@example.com";
+          }
+          return "";
+        }
+
+        function validatePassword(value) {
+          if (!value) {
+            return "请输入密码";
+          }
+          if (value.length < 6) {
+            return "密码长度不能少于 6 位";
+          }
+          return "";
+        }
+
+        function setPasswordVisible(visible) {
+          passwordInput.type = visible ? "text" : "password";
+          togglePasswordBtn.setAttribute("aria-pressed", String(visible));
+          togglePasswordBtn.setAttribute("aria-label", visible ? "隐藏密码" : "显示密码");
+          eyeOpenIcon.classList.toggle("is-hidden", visible);
+          eyeClosedIcon.classList.toggle("is-hidden", !visible);
+        }
+
+        function setLoading(loading) {
+          isLoading = loading;
+          submitBtn.disabled = loading;
+          submitBtn.classList.toggle("is-loading", loading);
+          loginForm.setAttribute("aria-busy", String(loading));
+          submitLabel.textContent = loading ? "正在模拟登录..." : "登录工作区";
+        }
+
+        function renderSession(session, moveFocus = false) {
+          sessionEmail.textContent = session.email;
+          sessionTime.textContent = session.loggedInAt;
+          sessionRemember.textContent = session.remember ? "已开启" : "未开启";
+          loginView.hidden = true;
+          successView.hidden = false;
+          passwordInput.value = "";
+          setPasswordVisible(false);
+          if (moveFocus) {
+            successTitle.focus();
+          }
+        }
+
+        function renderLoginView() {
+          successView.hidden = true;
+          loginView.hidden = false;
+          passwordInput.value = "";
+          setPasswordVisible(false);
+          setFieldError(emailInput, emailError, "");
+          setFieldError(passwordInput, passwordError, "");
+          clearAlert();
+          emailInput.focus();
+        }
+
+        function restoreInitialState() {
+          const remembered = readStorage(STORAGE_KEYS.rememberedEmail);
+          if (remembered && !validateEmail(remembered)) {
+            emailInput.value = remembered.trim();
+            rememberMeInput.checked = true;
+          } else if (remembered) {
+            removeStorage(STORAGE_KEYS.rememberedEmail);
+          }
+
+          const rawSession = readStorage(STORAGE_KEYS.session);
+          if (!rawSession) {
+            return;
+          }
+
+          try {
+            const parsed = JSON.parse(rawSession);
+            if (
+              parsed &&
+              typeof parsed.email === "string" &&
+              typeof parsed.loggedInAt === "string" &&
+              parsed.loggedInAt &&
+              !validateEmail(parsed.email)
+            ) {
+              renderSession(
+                {
+                  email: parsed.email.trim(),
+                  loggedInAt: parsed.loggedInAt,
+                  remember: Boolean(parsed.remember),
+                },
+                false
+              );
+            } else {
+              removeStorage(STORAGE_KEYS.session);
+            }
+          } catch {
+            removeStorage(STORAGE_KEYS.session);
+          }
+        }
+
+        togglePasswordBtn.addEventListener("click", () => {
+          const showPassword = passwordInput.type === "password";
+          setPasswordVisible(showPassword);
+          passwordInput.focus();
+        });
+
+        fillDemoBtn.addEventListener("click", () => {
+          emailInput.value = DEMO_EMAIL;
+          passwordInput.value = DEMO_PASSWORD;
+          rememberMeInput.checked = true;
+          setFieldError(emailInput, emailError, "");
+          setFieldError(passwordInput, passwordError, "");
+          showAlert("已填入演示邮箱与密码，点击「登录工作区」即可体验完整流程。");
+          submitBtn.focus();
+        });
+
+        forgotBtn.addEventListener("click", () => {
+          showAlert(
+            "当前为纯前端演示页面，未接入后端鉴权，输入任意有效邮箱与 6 位以上密码即可登录，不提供真实密码找回。"
+          );
+        });
+
+        emailInput.addEventListener("blur", () => {
+          setFieldError(emailInput, emailError, validateEmail(emailInput.value));
+        });
+
+        passwordInput.addEventListener("blur", () => {
+          setFieldError(passwordInput, passwordError, validatePassword(passwordInput.value));
+        });
+
+        emailInput.addEventListener("input", () => {
+          if (emailError.textContent) {
+            setFieldError(emailInput, emailError, validateEmail(emailInput.value));
+          }
+          clearAlert();
+        });
+
+        passwordInput.addEventListener("input", () => {
+          if (passwordError.textContent) {
+            setFieldError(passwordInput, passwordError, validatePassword(passwordInput.value));
+          }
+          clearAlert();
+        });
+
+        loginForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          if (isLoading) {
+            return;
+          }
+          clearAlert();
+
+          const emailMessage = validateEmail(emailInput.value);
+          const passwordMessage = validatePassword(passwordInput.value);
+          setFieldError(emailInput, emailError, emailMessage);
+          setFieldError(passwordInput, passwordError, passwordMessage);
+
+          if (emailMessage) {
+            emailInput.focus();
+            return;
+          }
+          if (passwordMessage) {
+            passwordInput.focus();
+            return;
+          }
+
+          const email = emailInput.value.trim();
+          const remember = rememberMeInput.checked;
+          setLoading(true);
+
+          window.setTimeout(() => {
+            if (remember) {
+              writeStorage(STORAGE_KEYS.rememberedEmail, email);
+            } else {
+              removeStorage(STORAGE_KEYS.rememberedEmail);
+            }
+
+            const session = {
+              email,
+              remember,
+              loggedInAt: new Date().toLocaleString("zh-CN", { hour12: false }),
+            };
+            writeStorage(STORAGE_KEYS.session, JSON.stringify(session));
+            setLoading(false);
+            renderSession(session, true);
+          }, 550);
+        });
+
+        logoutBtn.addEventListener("click", () => {
+          removeStorage(STORAGE_KEYS.session);
+          const remembered = readStorage(STORAGE_KEYS.rememberedEmail);
+          emailInput.value = remembered && !validateEmail(remembered) ? remembered.trim() : "";
+          rememberMeInput.checked = Boolean(emailInput.value);
+          renderLoginView();
+        });
+
+        restoreInitialState();
+      })();
+    </script>
+  </body>
+</html>
