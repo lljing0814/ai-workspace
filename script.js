@@ -6,11 +6,12 @@
 
   const loginView = document.getElementById("loginView");
   const successView = document.getElementById("successView");
+  const successTitle = document.getElementById("successTitle");
   const loginForm = document.getElementById("loginForm");
-  const accountInput = document.getElementById("account");
+  const emailInput = document.getElementById("email");
   const passwordInput = document.getElementById("password");
   const rememberMeInput = document.getElementById("rememberMe");
-  const accountError = document.getElementById("accountError");
+  const emailError = document.getElementById("emailError");
   const passwordError = document.getElementById("passwordError");
   const formAlert = document.getElementById("formAlert");
   const submitBtn = document.getElementById("submitBtn");
@@ -21,9 +22,10 @@
   const fillDemoBtn = document.getElementById("fillDemoBtn");
   const forgotBtn = document.getElementById("forgotBtn");
   const logoutBtn = document.getElementById("logoutBtn");
-  const sessionAccount = document.getElementById("sessionAccount");
+  const sessionEmail = document.getElementById("sessionEmail");
   const sessionTime = document.getElementById("sessionTime");
   const sessionRemember = document.getElementById("sessionRemember");
+  let isLoading = false;
 
   function readStorage(key) {
     try {
@@ -69,18 +71,14 @@
     }
   }
 
-  function validateAccount(value) {
+  function validateEmail(value) {
     const trimmed = value.trim();
     if (!trimmed) {
-      return "请输入账号或邮箱";
+      return "请输入邮箱";
     }
-    if (trimmed.includes("@")) {
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailPattern.test(trimmed)) {
-        return "请输入有效的邮箱格式，例如 name@example.com";
-      }
-    } else if (trimmed.length < 2) {
-      return "账号长度至少为 2 个字符";
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(trimmed)) {
+      return "请输入有效的邮箱格式，例如 name@example.com";
     }
     return "";
   }
@@ -95,34 +93,40 @@
     return "";
   }
 
-  function setLoading(isLoading) {
-    submitBtn.disabled = isLoading;
-    submitBtn.classList.toggle("is-loading", isLoading);
-    submitLabel.textContent = isLoading ? "正在模拟登录..." : "登录工作区";
+  function setLoading(loading) {
+    isLoading = loading;
+    submitBtn.disabled = loading;
+    submitBtn.classList.toggle("is-loading", loading);
+    submitLabel.textContent = loading ? "正在模拟登录..." : "登录工作区";
+    loginForm.setAttribute("aria-busy", String(loading));
   }
 
-  function renderSession(session) {
-    sessionAccount.textContent = session.account;
+  function renderSession(session, moveFocus = false) {
+    sessionEmail.textContent = session.account;
     sessionTime.textContent = session.loggedInAt;
     sessionRemember.textContent = session.remember ? "已开启" : "未开启";
+    passwordInput.value = "";
     loginView.hidden = true;
     successView.hidden = false;
+    if (moveFocus) {
+      successTitle.focus();
+    }
   }
 
   function renderLoginView() {
     successView.hidden = true;
     loginView.hidden = false;
     passwordInput.value = "";
-    setFieldError(accountInput, accountError, "");
+    setFieldError(emailInput, emailError, "");
     setFieldError(passwordInput, passwordError, "");
     clearAlert();
-    accountInput.focus();
+    emailInput.focus();
   }
 
   function restoreInitialState() {
     const remembered = readStorage(STORAGE_KEYS.rememberedAccount);
     if (remembered) {
-      accountInput.value = remembered;
+      emailInput.value = remembered;
       rememberMeInput.checked = true;
     }
 
@@ -135,6 +139,8 @@
       const parsed = JSON.parse(rawSession);
       if (parsed && parsed.account && parsed.loggedInAt) {
         renderSession(parsed);
+      } else {
+        removeStorage(STORAGE_KEYS.session);
       }
     } catch {
       removeStorage(STORAGE_KEYS.session);
@@ -152,33 +158,33 @@
   });
 
   fillDemoBtn.addEventListener("click", () => {
-    accountInput.value = "demo@ai-workspace.dev";
+    emailInput.value = "demo@ai-workspace.dev";
     passwordInput.value = "workspace2026";
     rememberMeInput.checked = true;
-    setFieldError(accountInput, accountError, "");
+    setFieldError(emailInput, emailError, "");
     setFieldError(passwordInput, passwordError, "");
-    showAlert("已填入演示账号与密码，点击「登录工作区」即可体验完整流程。", "info");
+    showAlert("已填入演示账号与密码，点击「登录工作区」即可体验完整流程。");
     submitBtn.focus();
   });
 
   forgotBtn.addEventListener("click", () => {
     showAlert(
-      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号与 6 位以上密码即可登录。",
+      "当前为纯前端演示页面，未接入后端鉴权，输入有效邮箱与 6 位以上密码即可登录。",
       "info"
     );
   });
 
-  accountInput.addEventListener("blur", () => {
-    setFieldError(accountInput, accountError, validateAccount(accountInput.value));
+  emailInput.addEventListener("blur", () => {
+    setFieldError(emailInput, emailError, validateEmail(emailInput.value));
   });
 
   passwordInput.addEventListener("blur", () => {
     setFieldError(passwordInput, passwordError, validatePassword(passwordInput.value));
   });
 
-  accountInput.addEventListener("input", () => {
-    if (accountError.textContent) {
-      setFieldError(accountInput, accountError, validateAccount(accountInput.value));
+  emailInput.addEventListener("input", () => {
+    if (emailError.textContent) {
+      setFieldError(emailInput, emailError, validateEmail(emailInput.value));
     }
     clearAlert();
   });
@@ -192,16 +198,19 @@
 
   loginForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (isLoading) {
+      return;
+    }
     clearAlert();
 
-    const accountMsg = validateAccount(accountInput.value);
+    const emailMsg = validateEmail(emailInput.value);
     const passwordMsg = validatePassword(passwordInput.value);
 
-    setFieldError(accountInput, accountError, accountMsg);
+    setFieldError(emailInput, emailError, emailMsg);
     setFieldError(passwordInput, passwordError, passwordMsg);
 
-    if (accountMsg) {
-      accountInput.focus();
+    if (emailMsg) {
+      emailInput.focus();
       return;
     }
     if (passwordMsg) {
@@ -209,7 +218,7 @@
       return;
     }
 
-    const account = accountInput.value.trim();
+    const account = emailInput.value.trim();
     const remember = rememberMeInput.checked;
 
     setLoading(true);
@@ -229,14 +238,14 @@
 
       writeStorage(STORAGE_KEYS.session, JSON.stringify(session));
       setLoading(false);
-      renderSession(session);
+      renderSession(session, true);
     }, 550);
   });
 
   logoutBtn.addEventListener("click", () => {
     removeStorage(STORAGE_KEYS.session);
     const remembered = readStorage(STORAGE_KEYS.rememberedAccount);
-    accountInput.value = remembered || "";
+    emailInput.value = remembered || "";
     rememberMeInput.checked = Boolean(remembered);
     renderLoginView();
   });

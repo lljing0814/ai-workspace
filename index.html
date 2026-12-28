@@ -84,7 +84,7 @@
           </div>
           <div class="spec-item">
             <dt>校验规则</dt>
-            <dd>账号必填 · 密码 ≥ 6 位</dd>
+            <dd>邮箱格式有效 · 密码 ≥ 6 位</dd>
           </div>
           <div class="spec-item">
             <dt>状态保存</dt>
@@ -109,7 +109,7 @@
                   填入演示账号
                 </button>
               </div>
-              <p class="card-subtitle">请输入任意有效账号与密码完成本地模拟登录</p>
+              <p class="card-subtitle">请输入有效邮箱与密码完成本地模拟登录</p>
             </div>
 
             <div
@@ -122,19 +122,19 @@
 
             <form id="loginForm" class="login-form" novalidate>
               <div class="field">
-                <label class="field-label" for="account">账号或邮箱</label>
+                <label class="field-label" for="email">邮箱</label>
                 <div class="input-wrap">
                   <input
-                    id="account"
-                    name="account"
-                    type="text"
+                    id="email"
+                    name="email"
+                    type="email"
                     autocomplete="username"
-                    placeholder="例如：alex@workspace.dev 或 alex"
-                    aria-describedby="accountError"
+                    placeholder="请输入邮箱，例如 name@example.com"
+                    aria-describedby="emailError"
                     required
                   />
                 </div>
-                <p id="accountError" class="field-error" aria-live="polite"></p>
+                <p id="emailError" class="field-error" aria-live="polite"></p>
               </div>
 
               <div class="field">
@@ -214,7 +214,7 @@
                 <label class="checkbox-label">
                   <input id="rememberMe" name="rememberMe" type="checkbox" />
                   <span class="checkbox-box" aria-hidden="true"></span>
-                  <span>记住我的账号</span>
+                  <span>记住我的邮箱</span>
                 </label>
                 <button type="button" id="forgotBtn" class="text-link">
                   忘记密码？
@@ -241,15 +241,15 @@
               <span>已通过本地模拟认证</span>
             </div>
 
-            <h2 class="success-title">登录成功</h2>
+            <h2 class="success-title" id="successTitle" tabindex="-1">登录成功</h2>
             <p class="success-desc">
               欢迎进入 <strong>AI Workspace</strong>，当前会话仅保存在本地浏览器中。
             </p>
 
             <dl class="session-panel">
               <div class="session-row">
-                <dt>当前账号</dt>
-                <dd id="sessionAccount">-</dd>
+                <dt>当前邮箱</dt>
+                <dd id="sessionEmail">-</dd>
               </div>
               <div class="session-row">
                 <dt>登录时间</dt>
