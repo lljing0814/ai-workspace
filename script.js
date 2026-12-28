@@ -135,6 +135,8 @@
       const parsed = JSON.parse(rawSession);
       if (parsed && parsed.account && parsed.loggedInAt) {
         renderSession(parsed);
+      } else {
+        removeStorage(STORAGE_KEYS.session);
       }
     } catch {
       removeStorage(STORAGE_KEYS.session);
@@ -163,7 +165,7 @@
 
   forgotBtn.addEventListener("click", () => {
     showAlert(
-      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号与 6 位以上密码即可登录。",
+      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号名或邮箱与 6 位以上密码即可登录。",
       "info"
     );
   });

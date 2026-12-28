@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>邮箱登录 · 可交互产品原型</title>
+    <style>
+      :root {
+        --bg: #f5f2eb;
+        --surface: #fffdf9;
+        --muted: #f0ebe1;
+        --ink: #191b1d;
+        --secondary: #5d6368;
+        --quiet: #7e858a;
+        --line: rgba(25, 27, 29, 0.14);
+        --accent: #b45838;
+        --accent-soft: rgba(180, 88, 56, 0.12);
+        --danger: #ae372e;
+        --danger-soft: rgba(174, 55, 46, 0.08);
+        --success: #1d5d49;
+        --success-soft: rgba(29, 93, 73, 0.1);
+        font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      [hidden] { display: none !important; }
+      .prototype-bar {
+        min-height: 52px;
+        padding: 12px clamp(18px, 4vw, 48px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 13px;
+      }
+      .prototype-bar strong { letter-spacing: 0.04em; }
+      .prototype-bar span { color: #d6d8d9; }
+      .page {
+        width: min(1180px, 100%);
+        margin: 0 auto;
+        padding: clamp(32px, 6vw, 72px) clamp(20px, 5vw, 56px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(350px, 430px);
+        gap: clamp(40px, 7vw, 90px);
+        align-items: center;
+        min-height: calc(100vh - 52px);
+      }
+      .brand { align-self: center; }
+      .brand-mark { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+      .logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        background: var(--ink);
+        color: white;
+        font-size: 18px;
+      }
+      .env {
+        padding: 3px 8px;
+        border-radius: 99px;
+        color: var(--accent);
+        background: var(--accent-soft);
+        font: 11px ui-monospace, monospace;
+        letter-spacing: 0.08em;
+      }
+      .eyebrow { margin: 54px 0 12px; color: var(--quiet); font: 12px ui-monospace, monospace; letter-spacing: 0.13em; }
+      h1 { margin: 0; font: 600 clamp(38px, 4.4vw, 58px)/1.18 Georgia, "Songti SC", serif; letter-spacing: -0.025em; }
+      h1 em { color: var(--accent); }
+      .brand-desc { max-width: 480px; margin: 22px 0 34px; color: var(--secondary); line-height: 1.8; }
+      .specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding-top: 22px; border-top: 1px solid var(--line); }
+      .specs small { display: block; margin-bottom: 5px; color: var(--quiet); }
+      .specs strong { font-size: 13px; }
+      .card {
+        padding: clamp(26px, 4vw, 38px);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--surface);
+        box-shadow: 0 20px 50px -28px rgba(25, 27, 29, 0.35);
+      }
+      .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      h2 { margin: 0; font-size: 25px; letter-spacing: -0.02em; }
+      .demo {
+        border: 1px solid rgba(180, 88, 56, 0.25);
+        border-radius: 99px;
+        padding: 6px 10px;
+        color: var(--accent);
+        background: var(--accent-soft);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .subtitle { margin: 8px 0 24px; color: var(--secondary); font-size: 13px; line-height: 1.6; }
+      .alert { margin-bottom: 18px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--muted); color: var(--secondary); font-size: 13px; line-height: 1.55; }
+      form { display: grid; gap: 17px; }
+      .field { display: grid; gap: 7px; }
+      .label-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+      label, .field-label { font-size: 13px; font-weight: 600; }
+      .hint { color: var(--quiet); font-size: 12px; }
+      .input-wrap { position: relative; }
+      input[type="text"], input[type="password"] {
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+        border: 1px solid rgba(25, 27, 29, 0.25);
+        border-radius: 11px;
+        background: white;
+        color: var(--ink);
+        outline: none;
+      }
+      input[type="text"]:focus, input[type="password"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+      input[aria-invalid="true"] { border-color: var(--danger); background: #fffafa; }
+      .password-input { padding-right: 48px !important; }
+      .eye { position: absolute; right: 6px; top: 6px; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--secondary); }
+      .eye:hover { background: var(--muted); }
+      .error { min-height: 17px; margin: 0; color: var(--danger); font-size: 12px; }
+      .meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--secondary); }
+      .remember { display: flex; align-items: center; gap: 7px; font-weight: 400; cursor: pointer; }
+      .remember input { width: 16px; height: 16px; accent-color: var(--ink); }
+      .link { padding: 0; border: 0; background: none; color: var(--secondary); text-decoration: underline; text-underline-offset: 3px; }
+      .submit, .logout { width: 100%; min-height: 48px; border-radius: 11px; font-weight: 650; }
+      .submit { border: 0; background: var(--ink); color: white; }
+      .submit:disabled { cursor: wait; opacity: 0.8; }
+      .footnote { display: flex; justify-content: center; gap: 7px; margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 11px; text-align: center; }
+      .success-badge { display: inline-flex; padding: 5px 10px; border-radius: 99px; background: var(--success-soft); color: var(--success); font-size: 12px; font-weight: 650; }
+      .success-title { margin-top: 18px; }
+      .session { margin: 24px 0; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--muted); }
+      .session div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; font-size: 13px; }
+      .session dt { color: var(--quiet); }
+      .session dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
+      .logout { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+      .notes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: -16px; }
+      .note { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--secondary); background: rgba(255, 253, 249, 0.55); font-size: 12px; line-height: 1.65; }
+      .note strong { display: block; color: var(--ink); margin-bottom: 3px; }
+      :focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+      @media (max-width: 900px) {
+        .page { grid-template-columns: 1fr; min-height: auto; gap: 32px; }
+        .eyebrow { margin-top: 34px; }
+        .brand-desc { margin-bottom: 24px; }
+        .card { width: min(480px, 100%); }
+        .notes { margin-top: 0; }
+      }
+      @media (max-width: 560px) {
+        .prototype-bar { align-items: flex-start; flex-direction: column; gap: 4px; }
+        .page { padding-top: 28px; }
+        .specs, .notes { grid-template-columns: 1fr; }
+        .title-row { align-items: flex-start; flex-direction: column; }
+        .footnote { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="prototype-bar">
+      <strong>需求原型 · 邮箱 / 账号名 + 密码登录</strong>
+      <span>纯前端交互，无真实认证 · 对应 docs/email-login-prd.md</span>
+    </header>
+
+    <main class="page">
+      <section class="brand" aria-label="产品说明">
+        <div class="brand-mark">
+          <span class="logo" aria-hidden="true">▦</span>
+          <span>AI Workspace</span>
+          <span class="env">LOCAL PREVIEW</span>
+        </div>
+        <p class="eyebrow">01 / ACCESS PORTAL</p>
+        <h1>专注你的每一次<br /><em>协作与构建</em></h1>
+        <p class="brand-desc">使用账号名或邮箱完成本地登录演示。包含格式校验、密码显隐和会话状态，无需后端服务。</p>
+        <div class="specs">
+          <div><small>登录方式</small><strong>账号名 / 邮箱 + 密码</strong></div>
+          <div><small>校验规则</small><strong>邮箱格式 · 密码 ≥ 6 位</strong></div>
+          <div><small>数据边界</small><strong>不保存密码</strong></div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="登录交互原型">
+        <div id="loginView">
+          <div class="title-row">
+            <h2>欢迎回来</h2>
+            <button class="demo" id="demoButton" type="button">填入演示账号</button>
+          </div>
+          <p class="subtitle">请输入任意有效账号或邮箱与密码完成本地模拟登录</p>
+          <div class="alert" id="alert" role="status" aria-live="polite" hidden></div>
+
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="account">账号或邮箱</label>
+              <div class="input-wrap">
+                <input id="account" name="account" type="text" autocomplete="username" placeholder="例如：alex@workspace.dev 或 alex" aria-describedby="accountError" required />
+              </div>
+              <p class="error" id="accountError" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="password">密码</label>
+                <span class="hint">至少 6 位字符</span>
+              </div>
+              <div class="input-wrap">
+                <input class="password-input" id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入登录密码" aria-describedby="passwordError" required />
+                <button class="eye" id="eyeButton" type="button" aria-label="显示密码" aria-pressed="false">显示</button>
+              </div>
+              <p class="error" id="passwordError" aria-live="polite"></p>
+            </div>
+
+            <div class="meta">
+              <label class="remember"><input id="remember" type="checkbox" />记住我的账号</label>
+              <button class="link" id="forgotButton" type="button">忘记密码？</button>
+            </div>
+            <button class="submit" id="submitButton" type="submit">登录工作区</button>
+          </form>
+          <p class="footnote"><span>前端演示模式</span><span>不会向任何远程服务器发送凭据</span></p>
+        </div>
+
+        <div id="successView" hidden>
+          <span class="success-badge">● 已通过本地模拟认证</span>
+          <h2 class="success-title">登录成功</h2>
+          <p class="subtitle">欢迎进入 AI Workspace，当前会话仅保存在本地浏览器中。</p>
+          <dl class="session">
+            <div><dt>当前账号</dt><dd id="sessionAccount">-</dd></div>
+            <div><dt>登录时间</dt><dd id="sessionTime">-</dd></div>
+            <div><dt>记住账号</dt><dd id="sessionRemember">-</dd></div>
+          </dl>
+          <button class="logout" id="logoutButton" type="button">退出并返回登录页</button>
+        </div>
+      </section>
+
+      <aside class="notes" aria-label="原型操作说明">
+        <div class="note"><strong>01 · 正常与异常路径</strong>直接输入邮箱、账号名或错误格式，观察就近校验；提交后聚焦首个错误字段。</div>
+        <div class="note"><strong>02 · 辅助交互</strong>可填入演示账号、切换密码显隐、查看忘记密码的演示说明。</div>
+        <div class="note"><strong>03 · 本地状态</strong>勾选记住账号后体验成功、刷新和退出；原型不发送网络请求、不保存密码。</div>
+      </aside>
+    </main>
+
+    <script>
+      (() => {
+        const KEYS = { account: "ai_workspace_remembered_account", session: "ai_workspace_demo_session" };
+        const $ = (id) => document.getElementById(id);
+        const loginView = $("loginView");
+        const successView = $("successView");
+        const account = $("account");
+        const password = $("password");
+        const remember = $("remember");
+        const submit = $("submitButton");
+        const alertBox = $("alert");
+
+        const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+        const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* 存储不可用时仍允许当次演示 */ } };
+        const remove = (key) => { try { localStorage.removeItem(key); } catch { /* 无需阻断交互 */ } };
+
+        function showAlert(message) {
+          alertBox.textContent = message;
+          alertBox.hidden = false;
+        }
+        function clearAlert() {
+          alertBox.textContent = "";
+          alertBox.hidden = true;
+        }
+        function setError(input, errorId, message) {
+          $(errorId).textContent = message;
+          if (message) input.setAttribute("aria-invalid", "true");
+          else input.removeAttribute("aria-invalid");
+        }
+        function validateAccount() {
+          const value = account.value.trim();
+          if (!value) return "请输入账号或邮箱";
+          if (value.includes("@")) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? "" : "请输入有效的邮箱格式，例如 name@example.com";
+          }
+          return value.length < 2 ? "账号长度至少为 2 个字符" : "";
+        }
+        function validatePassword() {
+          if (!password.value) return "请输入密码";
+          return password.value.length < 6 ? "密码长度不能少于 6 位" : "";
+        }
+        function renderSession(session) {
+          $("sessionAccount").textContent = session.account;
+          $("sessionTime").textContent = session.loggedInAt;
+          $("sessionRemember").textContent = session.remember ? "已开启" : "未开启";
+          loginView.hidden = true;
+          successView.hidden = false;
+        }
+        function renderLogin() {
+          successView.hidden = true;
+          loginView.hidden = false;
+          password.value = "";
+          setError(account, "accountError", "");
+          setError(password, "passwordError", "");
+          clearAlert();
+          account.focus();
+        }
+
+        $("demoButton").addEventListener("click", () => {
+          account.value = "demo@ai-workspace.dev";
+          password.value = "workspace2026";
+          remember.checked = true;
+          setError(account, "accountError", "");
+          setError(password, "passwordError", "");
+          showAlert("已填入演示账号与密码，点击「登录工作区」即可体验完整流程。");
+          submit.focus();
+        });
+        $("forgotButton").addEventListener("click", () => {
+          showAlert("当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号或邮箱与 6 位以上密码即可登录。");
+        });
+        $("eyeButton").addEventListener("click", () => {
+          const willShow = password.type === "password";
+          password.type = willShow ? "text" : "password";
+          $("eyeButton").textContent = willShow ? "隐藏" : "显示";
+          $("eyeButton").setAttribute("aria-label", willShow ? "隐藏密码" : "显示密码");
+          $("eyeButton").setAttribute("aria-pressed", String(willShow));
+          password.focus();
+        });
+        account.addEventListener("blur", () => setError(account, "accountError", validateAccount()));
+        password.addEventListener("blur", () => setError(password, "passwordError", validatePassword()));
+        account.addEventListener("input", () => {
+          if ($("accountError").textContent) setError(account, "accountError", validateAccount());
+          clearAlert();
+        });
+        password.addEventListener("input", () => {
+          if ($("passwordError").textContent) setError(password, "passwordError", validatePassword());
+          clearAlert();
+        });
+
+        $("loginForm").addEventListener("submit", (event) => {
+          event.preventDefault();
+          clearAlert();
+          const accountError = validateAccount();
+          const passwordError = validatePassword();
+          setError(account, "accountError", accountError);
+          setError(password, "passwordError", passwordError);
+          if (accountError) { account.focus(); return; }
+          if (passwordError) { password.focus(); return; }
+
+          const normalizedAccount = account.value.trim();
+          submit.disabled = true;
+          submit.textContent = "正在模拟登录...";
+          window.setTimeout(() => {
+            if (remember.checked) write(KEYS.account, normalizedAccount);
+            else remove(KEYS.account);
+            const session = {
+              account: normalizedAccount,
+              remember: remember.checked,
+              loggedInAt: new Date().toLocaleString("zh-CN", { hour12: false })
+            };
+            write(KEYS.session, JSON.stringify(session));
+            submit.disabled = false;
+            submit.textContent = "登录工作区";
+            renderSession(session);
+          }, 550);
+        });
+        $("logoutButton").addEventListener("click", () => {
+          remove(KEYS.session);
+          const remembered = read(KEYS.account);
+          account.value = remembered || "";
+          remember.checked = Boolean(remembered);
+          renderLogin();
+        });
+
+        const remembered = read(KEYS.account);
+        if (remembered) {
+          account.value = remembered;
+          remember.checked = true;
+        }
+        const savedSession = read(KEYS.session);
+        if (savedSession) {
+          try {
+            const session = JSON.parse(savedSession);
+            if (session && session.account && session.loggedInAt) renderSession(session);
+          } catch {
+            remove(KEYS.session);
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
