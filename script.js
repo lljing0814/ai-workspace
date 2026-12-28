@@ -106,6 +106,7 @@
     sessionTime.textContent = session.loggedInAt;
     sessionRemember.textContent = session.remember ? "已开启" : "未开启";
     passwordInput.value = "";
+    setPasswordVisible(false);
     loginView.hidden = true;
     successView.hidden = false;
     if (moveFocus) {
@@ -123,22 +124,33 @@
     emailInput.focus();
   }
 
-  function restoreInitialState() {
-    const remembered = readStorage(STORAGE_KEYS.rememberedAccount);
-    if (remembered) {
-      emailInput.value = remembered;
-      rememberMeInput.checked = true;
+  function restoreRememberedEmail() {
+    const saved = readStorage(STORAGE_KEYS.rememberedAccount);
+    const email = saved && !validateEmail(saved) ? saved.trim() : "";
+    if (saved !== null && !email) {
+      removeStorage(STORAGE_KEYS.rememberedAccount);
     }
+    emailInput.value = email;
+    rememberMeInput.checked = Boolean(email);
+  }
 
+  function restoreInitialState() {
+    restoreRememberedEmail();
     const rawSession = readStorage(STORAGE_KEYS.session);
-    if (!rawSession) {
+    if (rawSession === null) {
       return;
     }
 
     try {
       const parsed = JSON.parse(rawSession);
-      if (parsed && parsed.account && parsed.loggedInAt) {
-        renderSession(parsed);
+      if (
+        parsed &&
+        typeof parsed.account === "string" &&
+        !validateEmail(parsed.account) &&
+        typeof parsed.loggedInAt === "string" &&
+        parsed.loggedInAt.trim()
+      ) {
+        renderSession({ ...parsed, account: parsed.account.trim() });
       } else {
         removeStorage(STORAGE_KEYS.session);
       }
@@ -147,13 +159,16 @@
     }
   }
 
+  function setPasswordVisible(visible) {
+    passwordInput.type = visible ? "text" : "password";
+    togglePasswordBtn.setAttribute("aria-pressed", String(visible));
+    togglePasswordBtn.setAttribute("aria-label", visible ? "隐藏密码" : "显示密码");
+    eyeOpenIcon.classList.toggle("is-hidden", visible);
+    eyeClosedIcon.classList.toggle("is-hidden", !visible);
+  }
+
   togglePasswordBtn.addEventListener("click", () => {
-    const isHidden = passwordInput.type === "password";
-    passwordInput.type = isHidden ? "text" : "password";
-    togglePasswordBtn.setAttribute("aria-pressed", String(isHidden));
-    togglePasswordBtn.setAttribute("aria-label", isHidden ? "隐藏密码" : "显示密码");
-    eyeOpenIcon.classList.toggle("is-hidden", isHidden);
-    eyeClosedIcon.classList.toggle("is-hidden", !isHidden);
+    setPasswordVisible(passwordInput.type === "password");
     passwordInput.focus();
   });
 
@@ -244,9 +259,7 @@
 
   logoutBtn.addEventListener("click", () => {
     removeStorage(STORAGE_KEYS.session);
-    const remembered = readStorage(STORAGE_KEYS.rememberedAccount);
-    emailInput.value = remembered || "";
-    rememberMeInput.checked = Boolean(remembered);
+    restoreRememberedEmail();
     renderLoginView();
   });
 
