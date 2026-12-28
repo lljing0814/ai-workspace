@@ -33,19 +33,16 @@
     }
   }
 
-  function writeStorage(key, value) {
+  function updateStorage(key, value) {
     try {
-      window.localStorage.setItem(key, value);
+      if (value === null) {
+        window.localStorage.removeItem(key);
+      } else {
+        window.localStorage.setItem(key, value);
+      }
+      return true;
     } catch {
-      // 忽略无痕模式或禁用存储时的异常
-    }
-  }
-
-  function removeStorage(key) {
-    try {
-      window.localStorage.removeItem(key);
-    } catch {
-      // 忽略存储访问异常
+      return false;
     }
   }
 
@@ -69,18 +66,17 @@
     }
   }
 
+  // 对表单和历史数据使用同一套浏览器邮箱校验，不改变当前输入。
+  const emailCheck = document.createElement("input");
+  emailCheck.type = "email";
+
   function validateAccount(value) {
-    const trimmed = value.trim();
-    if (!trimmed) {
-      return "请输入账号或邮箱";
-    }
-    if (trimmed.includes("@")) {
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailPattern.test(trimmed)) {
-        return "请输入有效的邮箱格式，例如 name@example.com";
-      }
-    } else if (trimmed.length < 2) {
-      return "账号长度至少为 2 个字符";
+    const email = typeof value === "string" ? value.trim() : "";
+    if (!email) return "请输入邮箱";
+    emailCheck.value = email;
+    const domain = email.slice(email.lastIndexOf("@") + 1);
+    if (emailCheck.validity.typeMismatch || /\s/.test(email) || !domain.includes(".")) {
+      return "请输入有效的邮箱，例如 name@example.com";
     }
     return "";
   }
@@ -96,17 +92,26 @@
   }
 
   function setLoading(isLoading) {
-    submitBtn.disabled = isLoading;
+    for (const control of loginForm.elements) {
+      control.disabled = isLoading;
+    }
+    fillDemoBtn.disabled = isLoading;
     submitBtn.classList.toggle("is-loading", isLoading);
-    submitLabel.textContent = isLoading ? "正在模拟登录..." : "登录工作区";
+    submitLabel.textContent = isLoading ? "正在模拟登录…" : "登录工作区";
   }
 
-  function renderSession(session) {
+  function renderSession(session, saved = true) {
+    passwordInput.value = "";
+    setPasswordVisible(false);
+    successView.querySelector(".success-desc").textContent = saved
+      ? "当前会话仅保存在本地浏览器中。"
+      : "本地存储不可用，无法完整保存登录状态或邮箱。";
     sessionAccount.textContent = session.account;
-    sessionTime.textContent = session.loggedInAt;
+    sessionTime.textContent = new Date(session.loggedInAt).toLocaleString("zh-CN", { hour12: false });
     sessionRemember.textContent = session.remember ? "已开启" : "未开启";
     loginView.hidden = true;
     successView.hidden = false;
+    successView.querySelector("h2").focus();
   }
 
   function renderLoginView() {
@@ -119,35 +124,51 @@
     accountInput.focus();
   }
 
-  function restoreInitialState() {
+  function restoreEmail() {
     const remembered = readStorage(STORAGE_KEYS.rememberedAccount);
-    if (remembered) {
-      accountInput.value = remembered;
-      rememberMeInput.checked = true;
+    const email = validateAccount(remembered) ? "" : remembered.trim();
+    if (remembered !== null && !email) {
+      updateStorage(STORAGE_KEYS.rememberedAccount, null);
     }
+    accountInput.value = email;
+    rememberMeInput.checked = Boolean(email);
+  }
 
+  function restoreInitialState() {
+    restoreEmail();
     const rawSession = readStorage(STORAGE_KEYS.session);
-    if (!rawSession) {
+    if (rawSession === null) return;
+
+    let session;
+    try {
+      session = JSON.parse(rawSession);
+    } catch {
+      updateStorage(STORAGE_KEYS.session, null);
       return;
     }
-
-    try {
-      const parsed = JSON.parse(rawSession);
-      if (parsed && parsed.account && parsed.loggedInAt) {
-        renderSession(parsed);
-      }
-    } catch {
-      removeStorage(STORAGE_KEYS.session);
+    if (
+      validateAccount(session?.account) ||
+      typeof session.loggedInAt !== "string" ||
+      !Number.isFinite(Date.parse(session.loggedInAt)) ||
+      typeof session.remember !== "boolean"
+    ) {
+      updateStorage(STORAGE_KEYS.session, null);
+      return;
     }
+    session.account = session.account.trim();
+    renderSession(session);
+  }
+
+  function setPasswordVisible(visible) {
+    passwordInput.type = visible ? "text" : "password";
+    togglePasswordBtn.setAttribute("aria-pressed", String(visible));
+    togglePasswordBtn.setAttribute("aria-label", visible ? "隐藏密码" : "显示密码");
+    eyeOpenIcon.classList.toggle("is-hidden", visible);
+    eyeClosedIcon.classList.toggle("is-hidden", !visible);
   }
 
   togglePasswordBtn.addEventListener("click", () => {
-    const isHidden = passwordInput.type === "password";
-    passwordInput.type = isHidden ? "text" : "password";
-    togglePasswordBtn.setAttribute("aria-pressed", String(isHidden));
-    togglePasswordBtn.setAttribute("aria-label", isHidden ? "隐藏密码" : "显示密码");
-    eyeOpenIcon.classList.toggle("is-hidden", isHidden);
-    eyeClosedIcon.classList.toggle("is-hidden", !isHidden);
+    setPasswordVisible(passwordInput.type === "password");
     passwordInput.focus();
   });
 
@@ -157,13 +178,13 @@
     rememberMeInput.checked = true;
     setFieldError(accountInput, accountError, "");
     setFieldError(passwordInput, passwordError, "");
-    showAlert("已填入演示账号与密码，点击「登录工作区」即可体验完整流程。", "info");
+    showAlert("已填入演示邮箱与密码，点击「登录工作区」即可体验完整流程。", "info");
     submitBtn.focus();
   });
 
   forgotBtn.addEventListener("click", () => {
     showAlert(
-      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号与 6 位以上密码即可登录。",
+      "仅本地模拟，输入有效邮箱和任意至少 6 位的演示密码即可登录。",
       "info"
     );
   });
@@ -192,6 +213,7 @@
 
   loginForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (submitBtn.disabled || loginView.hidden) return;
     clearAlert();
 
     const accountMsg = validateAccount(accountInput.value);
@@ -215,29 +237,22 @@
     setLoading(true);
 
     window.setTimeout(() => {
-      if (remember) {
-        writeStorage(STORAGE_KEYS.rememberedAccount, account);
-      } else {
-        removeStorage(STORAGE_KEYS.rememberedAccount);
-      }
-
+      const emailSaved = updateStorage(STORAGE_KEYS.rememberedAccount, remember ? account : null);
       const session = {
         account,
         remember,
-        loggedInAt: new Date().toLocaleString("zh-CN", { hour12: false }),
+        loggedInAt: new Date().toISOString(),
       };
 
-      writeStorage(STORAGE_KEYS.session, JSON.stringify(session));
+      const sessionSaved = updateStorage(STORAGE_KEYS.session, JSON.stringify(session));
       setLoading(false);
-      renderSession(session);
+      renderSession(session, emailSaved && sessionSaved);
     }, 550);
   });
 
   logoutBtn.addEventListener("click", () => {
-    removeStorage(STORAGE_KEYS.session);
-    const remembered = readStorage(STORAGE_KEYS.rememberedAccount);
-    accountInput.value = remembered || "";
-    rememberMeInput.checked = Boolean(remembered);
+    updateStorage(STORAGE_KEYS.session, null);
+    restoreEmail();
     renderLoginView();
   });
 

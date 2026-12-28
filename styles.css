@@ -248,8 +248,14 @@ body {
   margin-bottom: 24px;
 }
 
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .head-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -657,6 +663,7 @@ body {
 }
 
 .session-row dt {
+  flex-shrink: 0;
   color: var(--ink-muted);
 }
 
@@ -703,25 +710,36 @@ body {
     padding-bottom: 40px;
   }
 
-  .brand-pane {
-    gap: 20px;
+  .hero-copy,
+  .spec-strip {
+    display: none;
   }
 
-  .spec-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-top: 18px;
+  .brand-pane,
+  .auth-pane {
+    width: min(100%, 460px);
+    min-width: 0;
+    justify-self: center;
   }
 }
 
 @media (max-width: 560px) {
-  .spec-strip {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  .auth-card {
+    padding: 24px 18px;
   }
 
-  .head-row {
-    align-items: flex-start;
-    flex-direction: column;
+  .input-wrap input {
+    font-size: 1rem;
+  }
+
+  .card-footer {
+    flex-wrap: wrap;
+    gap: 4px;
+    text-align: center;
+  }
+
+  .card-footer .dot {
+    display: none;
   }
 }
 
