@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>邮箱登录交互原型 · AI Workspace</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#241f1c;background:radial-gradient(ellipse at 12% 80%,#f4e3d6,transparent 55%),#f6f3ec;font:16px/1.6 system-ui,sans-serif}
+main{width:min(1060px,92%);margin:auto;min-height:100vh;display:grid;grid-template-columns:1fr minmax(380px,450px);align-items:center;gap:8%;padding:40px 0}
+header,b,button,label{font-weight:600}
+header{font-size:20px}header b{display:inline-block;padding:4px 10px;border-radius:10px;background:#a64c30;color:white;margin-right:10px}
+h1{font:600 clamp(42px,5vw,74px)/1.18 Georgia,serif;letter-spacing:-.05em;margin:64px 0 24px}
+em,button{color:#9d4329;font-style:normal}
+p,small{color:#68605a}
+aside{border-top:1px solid #d6cdc2;margin-top:44px;padding-top:18px;font-size:14px}
+article{padding:clamp(22px,3vw,40px);background:#fffdf9;border:1px solid #e6ded6;border-radius:22px;box-shadow:0 20px 55px -26px #49372255;min-width:0;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h2{margin:0;font-size:28px}
+button,input{font:inherit}
+button{cursor:pointer;background:none;border:0;padding:6px 0;font-size:14px}
+button.demo{border-radius:20px;background:#f8eae1;padding:6px 12px}
+input:not([type=checkbox]){width:100%;border:1px solid #cfc6bc;background:white;border-radius:10px;padding:12px;margin-top:6px}
+input[type=checkbox]{accent-color:#9d4329}
+:focus-visible{outline:3px solid #b85a3a80;outline-offset:2px}
+[aria-invalid=true]{border-color:#ac2920!important}
+.error{color:#ac2920;min-height:26px;font-size:14px}
+.primary{width:100%;color:white;background:#242322;padding:14px;border-radius:10px;margin-top:20px;font-size:16px}
+.primary:disabled{opacity:.65}
+footer{margin-top:18px;text-align:center;font-size:13px;color:#73665e}
+dt{font-size:13px;color:#756b61}dd{margin:0 0 18px}
+@media(max-width:800px){main{display:block;max-width:460px;padding:24px 0}header{margin-bottom:24px}h1,aside,section p{display:none}}
+</style>
+<main>
+<section><header><b>⊞</b>AI Workspace</header>
+<h1>专注你的每一次<br><em>协作与构建</em></h1>
+<p>用邮箱登录，体验你的工作区。</p>
+<aside>本地演示　 /　 有效邮箱　 /　 密码至少 6 位</aside></section>
+<article>
+<form novalidate>
+<div class="row"><h2>欢迎回来</h2><button type="button" class="demo">填入演示账号</button></div>
+<p id="tip" role="status">使用邮箱和密码模拟登录，请勿输入真实密码。</p>
+<label for="mail">邮箱</label>
+<input type="email" id="mail" placeholder="name@example.com" autocomplete="username" aria-describedby="me" required>
+<div class="error" id="me" aria-live="polite"></div>
+<div class="row"><label for="pw">密码</label><button type="button" id="toggle" aria-pressed="false">显示密码</button></div>
+<input id="pw" type="password" autocomplete="current-password" placeholder="至少 6 位字符" aria-describedby="pe" required>
+<div class="error" id="pe" aria-live="polite"></div>
+<div class="row"><label><input type="checkbox" id="remember"> 记住邮箱</label><button type="button" id="help">忘记密码？</button></div>
+<button class="primary">登录工作区</button>
+</form>
+<div id="success" hidden><h2 tabindex="-1">模拟登录成功</h2><dl><dt>邮箱</dt><dd></dd><dt>登录时间</dt><dd></dd><dt>记住邮箱</dt><dd></dd></dl><p role="status"></p><button class="primary">退出登录</button></div>
+<footer>交互原型 · 仅本机模拟</footer>
+</article>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const form=$('form'),mail=$('#mail'),pw=$('#pw'),remember=$('#remember'),submit=$('form .primary'),success=$('#success'),tip=$('#tip'),initial=tip.textContent
+const key='prd-email-v1'
+function valid(value){
+ const test=document.createElement('input')
+ test.type='email'
+ test.value=value
+ return typeof value==='string' && test.value===value && test.validity.valid && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)
+}
+function check(field){
+ const message=field===mail ? (!mail.value.trim()?'请输入邮箱':valid(mail.value.trim())?'':'请输入有效的邮箱，例如 name@example.com') : (!pw.value?'请输入密码':pw.value.length<6?'密码长度不能少于 6 位':'')
+ field.nextElementSibling.textContent=message
+ field.setAttribute('aria-invalid',String(!!message))
+ return !message
+}
+for(const field of [mail,pw]){
+ field.onblur=()=>check(field)
+ field.oninput=()=>{tip.textContent=initial;if(field.nextElementSibling.textContent)check(field)}
+}
+function mask(hidden){
+ pw.type=hidden?'password':'text'
+ $('#toggle').textContent=hidden?'显示密码':'隐藏密码'
+ $('#toggle').setAttribute('aria-pressed',String(!hidden))
+}
+$('#toggle').onclick=()=>{mask(pw.type!=='password');pw.focus()}
+$('.demo').onclick=()=>{
+ mail.value='demo@ai-workspace.dev';pw.value='workspace2026';remember.checked=true
+ check(mail);check(pw);tip.textContent='已填入演示数据，点击「登录工作区」即可体验。';submit.focus()
+}
+$('#help').onclick=()=>tip.textContent='仅本地模拟，输入有效邮箱与任意至少 6 位的演示密码即可登录。'
+function save(data){
+ try{localStorage.setItem(key,JSON.stringify(data));return true}catch{return false}
+}
+let active
+function show(data,saved){
+ active=data
+ form.hidden=true;success.hidden=false;pw.value='';mask(true)
+ const values=[data.email,data.time,data.keep?'已开启':'未开启']
+ success.querySelectorAll('dd').forEach((node,i)=>node.textContent=values[i])
+ $('#success p').textContent=saved?'':'本地存储不可用，无法保存登录状态。'
+ $('#success h2').focus()
+}
+form.onsubmit=e=>{
+ e.preventDefault()
+ if(submit.disabled)return
+ const errors=[mail,pw].filter(field=>!check(field))
+ if(errors.length)return errors[0].focus()
+ const data={email:mail.value.trim(),keep:remember.checked}
+ for(const el of form.elements)el.disabled=true
+ submit.textContent='正在模拟登录…'
+ setTimeout(()=>{
+ data.time=new Date().toLocaleString('zh-CN')
+ show(data,save(data))
+ for(const el of form.elements)el.disabled=false
+ submit.textContent='登录工作区'
+ },550)
+}
+function restore(){
+ let data={}
+ try{data=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ if(valid(data.email)&&data.time)return show(data,true)
+ remember.checked=!!data.keep&&valid(data.email)
+ mail.value=remember.checked?data.email:''
+ form.hidden=false;success.hidden=true;tip.textContent=initial;mail.focus()
+}
+$('#success button').onclick=()=>{
+ save(active.keep?{email:active.email,keep:true}:{})
+ active=null
+ restore()
+}
+restore()
+</script>
+</html>
