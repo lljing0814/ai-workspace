@@ -417,7 +417,7 @@
     </div>
 
     <aside class="prototype-bar" aria-label="原型说明">
-      <span><strong>INTERACTIVE PROTOTYPE</strong> · 邮箱登录 V1.0 · 仅用于需求评审</span>
+      <span><strong>INTERACTIVE PROTOTYPE</strong> · 邮箱登录 V1.1 · 仅用于需求评审</span>
       <a href="./prd.md">查看配套 PRD</a>
     </aside>
 
@@ -692,14 +692,22 @@
 
         logoutBtn.addEventListener("click", () => {
           removeStorage(STORAGE_KEYS.session);
-          const remembered = readStorage(STORAGE_KEYS.rememberedAccount);
+          const remembered = readRememberedEmail();
           emailInput.value = remembered || "";
           rememberMeInput.checked = Boolean(remembered);
           renderLoginView();
         });
 
+        function readRememberedEmail() {
+          const value = readStorage(STORAGE_KEYS.rememberedAccount);
+          if (value === null) return "";
+          if (!validateEmail(value)) return value.trim();
+          removeStorage(STORAGE_KEYS.rememberedAccount);
+          return "";
+        }
+
         function restoreInitialState() {
-          const remembered = readStorage(STORAGE_KEYS.rememberedAccount);
+          const remembered = readRememberedEmail();
           if (remembered) {
             emailInput.value = remembered;
             rememberMeInput.checked = true;
@@ -708,8 +716,12 @@
           if (!rawSession) return;
           try {
             const parsed = JSON.parse(rawSession);
-            if (parsed && parsed.account && parsed.loggedInAt) renderSession(parsed);
-            else removeStorage(STORAGE_KEYS.session);
+            if (parsed && typeof parsed.account === "string" && !validateEmail(parsed.account)
+                && typeof parsed.loggedInAt === "string" && parsed.loggedInAt.trim()) {
+              renderSession({ ...parsed, account: parsed.account.trim() });
+            } else {
+              removeStorage(STORAGE_KEYS.session);
+            }
           } catch {
             removeStorage(STORAGE_KEYS.session);
           }
