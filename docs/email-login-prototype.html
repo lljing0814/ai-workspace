@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="邮箱 + 密码纯前端登录 PRD 交互原型，任意合法输入均可模拟成功。"
+    />
+    <title>邮箱登录 · PRD 交互原型</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f4f5f7;
+        --surface: #ffffff;
+        --ink: #17211b;
+        --muted: #66736b;
+        --line: #dfe5e1;
+        --brand: #176b4d;
+        --brand-dark: #10533b;
+        --brand-soft: #e9f5ef;
+        --danger: #b42318;
+        --danger-soft: #fff1f0;
+        --shadow: 0 24px 70px rgba(23, 33, 27, 0.1);
+      }
+
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 12%, rgba(23, 107, 77, 0.09), transparent 28rem),
+          var(--page);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        line-height: 1.55;
+      }
+      button, input { font: inherit; }
+      button, a, input, label { -webkit-tap-highlight-color: transparent; }
+      button { cursor: pointer; }
+      button:focus-visible, a:focus-visible, input:focus-visible {
+        outline: 3px solid rgba(23, 107, 77, 0.24);
+        outline-offset: 3px;
+      }
+      .prototype-bar {
+        min-height: 48px;
+        padding: 10px clamp(18px, 4vw, 48px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.84);
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        backdrop-filter: blur(12px);
+      }
+      .prototype-bar strong { color: var(--brand); }
+      .prototype-bar a { color: var(--brand); font-weight: 650; }
+      .page {
+        width: min(1080px, 100%);
+        min-height: calc(100vh - 48px);
+        margin: 0 auto;
+        padding: clamp(32px, 6vw, 72px) clamp(20px, 5vw, 56px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(340px, 430px);
+        gap: clamp(42px, 8vw, 96px);
+        align-items: center;
+      }
+      .eyebrow {
+        margin: 0 0 14px;
+        color: var(--brand);
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      h1 {
+        max-width: 520px;
+        margin: 0 0 20px;
+        font-size: clamp(36px, 5vw, 58px);
+        line-height: 1.12;
+        letter-spacing: -0.045em;
+      }
+      .intro > p:not(.eyebrow) {
+        max-width: 470px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 16px;
+      }
+      .decision-list {
+        margin: 32px 0 0;
+        padding: 0;
+        display: grid;
+        gap: 12px;
+        list-style: none;
+      }
+      .decision-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        color: #3f4d44;
+        font-size: 14px;
+      }
+      .decision-list li::before {
+        content: "✓";
+        flex: 0 0 22px;
+        width: 22px;
+        height: 22px;
+        display: grid;
+        place-items: center;
+        color: var(--brand);
+        background: var(--brand-soft);
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .card {
+        padding: clamp(26px, 4vw, 38px);
+        background: var(--surface);
+        border: 1px solid rgba(223, 229, 225, 0.9);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+      }
+      .card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 26px;
+      }
+      h2 { margin: 0 0 6px; font-size: 25px; letter-spacing: -0.025em; }
+      .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+      .demo-button {
+        flex: none;
+        padding: 6px 10px;
+        color: var(--brand);
+        background: var(--brand-soft);
+        border: 0;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .demo-button:hover { background: #d9eee3; }
+      .alert {
+        margin: 0 0 18px;
+        padding: 11px 13px;
+        color: #3f5b4c;
+        background: var(--brand-soft);
+        border: 1px solid #cde5d9;
+        border-radius: 10px;
+        font-size: 13px;
+      }
+      .alert.error { color: var(--danger); background: var(--danger-soft); border-color: #f5c7c3; }
+      .login-form { display: grid; gap: 18px; }
+      .field { display: grid; gap: 7px; }
+      .field label { font-size: 14px; font-weight: 650; }
+      .input-shell { position: relative; }
+      .input-shell input {
+        width: 100%;
+        height: 48px;
+        padding: 0 14px;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid #cfd8d2;
+        border-radius: 11px;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+      .input-shell input::placeholder { color: #98a39c; }
+      .input-shell input:hover { border-color: #9eaea4; }
+      .input-shell input:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(23, 107, 77, 0.08); }
+      .input-shell input[aria-invalid="true"] { border-color: var(--danger); }
+      .input-shell.password input { padding-right: 64px; }
+      .toggle-password {
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        transform: translateY(-50%);
+        padding: 6px 8px;
+        color: var(--brand);
+        background: transparent;
+        border: 0;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .field-error { min-height: 0; margin: 0; color: var(--danger); font-size: 12px; }
+      .field-error:empty { display: none; }
+      .form-options { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .remember { display: inline-flex; align-items: center; gap: 8px; color: #48554d; font-size: 13px; cursor: pointer; }
+      .remember input { width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
+      .text-button { padding: 2px 0; color: var(--brand); background: none; border: 0; font-size: 13px; }
+      .text-button:hover { text-decoration: underline; }
+      .submit-button {
+        min-height: 48px;
+        padding: 12px 18px;
+        color: #fff;
+        background: var(--brand);
+        border: 0;
+        border-radius: 11px;
+        font-weight: 700;
+        transition: background 160ms ease, transform 160ms ease;
+      }
+      .submit-button:hover:not(:disabled) { background: var(--brand-dark); }
+      .submit-button:active:not(:disabled) { transform: translateY(1px); }
+      .submit-button:disabled { cursor: wait; opacity: 0.68; }
+      .privacy-note { margin: 2px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+      .success-view { text-align: center; }
+      .success-icon {
+        width: 64px;
+        height: 64px;
+        margin: 4px auto 20px;
+        display: grid;
+        place-items: center;
+        color: var(--brand);
+        background: var(--brand-soft);
+        border-radius: 50%;
+        font-size: 30px;
+        font-weight: 800;
+      }
+      .session-details {
+        margin: 26px 0;
+        padding: 18px;
+        display: grid;
+        gap: 14px;
+        background: #f7f9f8;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        text-align: left;
+      }
+      .session-details div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
+      .session-details dt { color: var(--muted); font-size: 13px; }
+      .session-details dd { margin: 0; overflow-wrap: anywhere; font-size: 13px; font-weight: 650; }
+      .prototype-note { margin: 18px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+
+      @media (max-width: 820px) {
+        .page { grid-template-columns: 1fr; gap: 32px; align-items: start; }
+        .intro { text-align: center; }
+        .intro > p:not(.eyebrow) { margin-inline: auto; }
+        .decision-list { width: fit-content; margin-inline: auto; text-align: left; }
+        .card { width: min(430px, 100%); margin-inline: auto; }
+      }
+      @media (max-width: 480px) {
+        .prototype-bar { align-items: flex-start; flex-direction: column; gap: 3px; }
+        .page { min-height: calc(100vh - 72px); padding-top: 30px; }
+        h1 { font-size: 34px; }
+        .intro .decision-list { display: none; }
+        .card { padding: 24px 20px; border-radius: 18px; }
+        .card-top { flex-direction: column; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="prototype-bar">
+      <span><strong>PRD 交互原型</strong> · 纯前端模拟，不连接真实后端</span>
+      <a href="./email-login-prd.md">查看需求文档与验收标准</a>
+    </header>
+
+    <main class="page">
+      <section class="intro" aria-labelledby="pageTitle">
+        <p class="eyebrow">AI Workspace / Access</p>
+        <h1 id="pageTitle">一个邮箱，<br />开启工作空间。</h1>
+        <p>体验邮箱格式校验、密码显隐、本地模拟登录与退出流程。本原型不会发送认证请求，也不会保存密码。</p>
+        <ul class="decision-list" aria-label="已确认的产品规则">
+          <li>仅支持邮箱 + 密码，不支持普通用户名</li>
+          <li>任意合法邮箱与 6 位以上密码均可成功</li>
+          <li>记住邮箱和会话仅为浏览器本地演示</li>
+        </ul>
+      </section>
+
+      <section class="card" aria-label="邮箱登录原型">
+        <div id="loginView">
+          <div class="card-top">
+            <div>
+              <h2>欢迎回来</h2>
+              <p class="subtitle">使用邮箱登录你的工作空间</p>
+            </div>
+            <button id="demoButton" class="demo-button" type="button">填入演示账号</button>
+          </div>
+
+          <p id="formAlert" class="alert" role="alert" aria-live="polite" hidden></p>
+
+          <form id="loginForm" class="login-form" novalidate>
+            <div class="field">
+              <label for="email">邮箱</label>
+              <div class="input-shell">
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autocomplete="username"
+                  inputmode="email"
+                  placeholder="name@example.com"
+                  aria-describedby="emailError"
+                  aria-invalid="false"
+                  required
+                />
+              </div>
+              <p id="emailError" class="field-error"></p>
+            </div>
+
+            <div class="field">
+              <label for="password">密码</label>
+              <div class="input-shell password">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="至少 6 个字符"
+                  aria-describedby="passwordError"
+                  aria-invalid="false"
+                  required
+                />
+                <button id="togglePassword" class="toggle-password" type="button" aria-label="显示密码" aria-pressed="false">显示</button>
+              </div>
+              <p id="passwordError" class="field-error"></p>
+            </div>
+
+            <div class="form-options">
+              <label class="remember" for="rememberEmail">
+                <input id="rememberEmail" type="checkbox" />
+                记住邮箱
+              </label>
+              <button id="forgotButton" class="text-button" type="button">忘记密码？</button>
+            </div>
+
+            <button id="submitButton" class="submit-button" type="submit">登录工作空间</button>
+            <p class="privacy-note">演示环境：任意合法输入均可登录，密码不会被保存</p>
+          </form>
+        </div>
+
+        <div id="successView" class="success-view" hidden>
+          <div class="success-icon" aria-hidden="true">✓</div>
+          <h2>登录成功</h2>
+          <p class="subtitle">本地模拟流程已完成</p>
+          <dl class="session-details">
+            <div><dt>登录邮箱</dt><dd id="sessionEmail"></dd></div>
+            <div><dt>登录时间</dt><dd id="sessionTime"></dd></div>
+            <div><dt>记住邮箱</dt><dd id="sessionRemember"></dd></div>
+          </dl>
+          <button id="logoutButton" class="submit-button" type="button">退出登录</button>
+          <p class="prototype-note">刷新页面可验证本地模拟会话恢复</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const STORAGE_KEYS = {
+          rememberedEmail: "emailLogin.rememberedEmail",
+          mockSession: "emailLogin.mockSession"
+        };
+        const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
+        const DEMO = { email: "demo@ai-workspace.dev", password: "workspace2026" };
+
+        const loginView = document.getElementById("loginView");
+        const successView = document.getElementById("successView");
+        const form = document.getElementById("loginForm");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const rememberInput = document.getElementById("rememberEmail");
+        const emailError = document.getElementById("emailError");
+        const passwordError = document.getElementById("passwordError");
+        const formAlert = document.getElementById("formAlert");
+        const submitButton = document.getElementById("submitButton");
+        const togglePassword = document.getElementById("togglePassword");
+        let isLoading = false;
+
+        function readStorage(key) {
+          try { return window.localStorage.getItem(key); } catch { return null; }
+        }
+
+        function writeStorage(key, value) {
+          try { window.localStorage.setItem(key, value); } catch { /* 存储不可用时保留当次交互 */ }
+        }
+
+        function removeStorage(key) {
+          try { window.localStorage.removeItem(key); } catch { /* 存储不可用时无需阻断 */ }
+        }
+
+        function validateEmail(value) {
+          const email = value.trim();
+          if (!email) return "请输入邮箱";
+          if (!EMAIL_PATTERN.test(email)) return "请输入有效的邮箱格式，例如 name@example.com";
+          return "";
+        }
+
+        function validatePassword(value) {
+          if (!value) return "请输入密码";
+          if (value.length < 6) return "密码不能少于 6 个字符";
+          return "";
+        }
+
+        function setFieldError(input, target, message) {
+          target.textContent = message;
+          input.setAttribute("aria-invalid", String(Boolean(message)));
+        }
+
+        function showAlert(message, type = "info") {
+          formAlert.textContent = message;
+          formAlert.classList.toggle("error", type === "error");
+          formAlert.hidden = !message;
+        }
+
+        function clearValidation() {
+          setFieldError(emailInput, emailError, "");
+          setFieldError(passwordInput, passwordError, "");
+          showAlert("");
+        }
+
+        function setLoading(loading) {
+          isLoading = loading;
+          submitButton.disabled = loading;
+          submitButton.textContent = loading ? "正在模拟登录…" : "登录工作空间";
+        }
+
+        function renderSuccess(session) {
+          document.getElementById("sessionEmail").textContent = session.email;
+          document.getElementById("sessionTime").textContent = session.loggedInAt;
+          document.getElementById("sessionRemember").textContent = session.remember ? "已开启" : "未开启";
+          loginView.hidden = true;
+          successView.hidden = false;
+          document.getElementById("logoutButton").focus();
+        }
+
+        function renderLogin({ focus = false } = {}) {
+          successView.hidden = true;
+          loginView.hidden = false;
+          passwordInput.value = "";
+          clearValidation();
+          setLoading(false);
+          if (focus) emailInput.focus();
+        }
+
+        function restoreState() {
+          const rawSession = readStorage(STORAGE_KEYS.mockSession);
+          if (rawSession) {
+            try {
+              const session = JSON.parse(rawSession);
+              if (session && typeof session.email === "string" && typeof session.loggedInAt === "string") {
+                renderSuccess(session);
+                return;
+              }
+            } catch { /* 损坏数据按无会话处理 */ }
+            removeStorage(STORAGE_KEYS.mockSession);
+          }
+
+          const rememberedEmail = readStorage(STORAGE_KEYS.rememberedEmail);
+          if (rememberedEmail) {
+            emailInput.value = rememberedEmail;
+            rememberInput.checked = true;
+          }
+          renderLogin();
+        }
+
+        emailInput.addEventListener("blur", () => {
+          setFieldError(emailInput, emailError, validateEmail(emailInput.value));
+        });
+        passwordInput.addEventListener("blur", () => {
+          setFieldError(passwordInput, passwordError, validatePassword(passwordInput.value));
+        });
+        emailInput.addEventListener("input", () => {
+          if (emailError.textContent) setFieldError(emailInput, emailError, validateEmail(emailInput.value));
+          showAlert("");
+        });
+        passwordInput.addEventListener("input", () => {
+          if (passwordError.textContent) setFieldError(passwordInput, passwordError, validatePassword(passwordInput.value));
+          showAlert("");
+        });
+
+        togglePassword.addEventListener("click", () => {
+          const show = passwordInput.type === "password";
+          passwordInput.type = show ? "text" : "password";
+          togglePassword.textContent = show ? "隐藏" : "显示";
+          togglePassword.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+          togglePassword.setAttribute("aria-pressed", String(show));
+          passwordInput.focus();
+        });
+
+        document.getElementById("demoButton").addEventListener("click", () => {
+          emailInput.value = DEMO.email;
+          passwordInput.value = DEMO.password;
+          rememberInput.checked = true;
+          clearValidation();
+          showAlert("已填入演示账号，点击“登录工作空间”继续。其他合法邮箱与密码也可登录。");
+          submitButton.focus();
+        });
+
+        document.getElementById("forgotButton").addEventListener("click", () => {
+          showAlert("当前为纯前端演示，不提供真实找回密码或邮件发送能力。可使用任意合法邮箱与 6 位以上密码体验登录。");
+        });
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          if (isLoading) return;
+          showAlert("");
+
+          const emailMessage = validateEmail(emailInput.value);
+          const passwordMessage = validatePassword(passwordInput.value);
+          setFieldError(emailInput, emailError, emailMessage);
+          setFieldError(passwordInput, passwordError, passwordMessage);
+          if (emailMessage) { emailInput.focus(); return; }
+          if (passwordMessage) { passwordInput.focus(); return; }
+
+          const email = emailInput.value.trim();
+          const remember = rememberInput.checked;
+          setLoading(true);
+
+          window.setTimeout(() => {
+            if (remember) writeStorage(STORAGE_KEYS.rememberedEmail, email);
+            else removeStorage(STORAGE_KEYS.rememberedEmail);
+
+            const session = {
+              email,
+              remember,
+              loggedInAt: new Date().toLocaleString("zh-CN", { hour12: false })
+            };
+            writeStorage(STORAGE_KEYS.mockSession, JSON.stringify(session));
+            setLoading(false);
+            renderSuccess(session);
+          }, 550);
+        });
+
+        document.getElementById("logoutButton").addEventListener("click", () => {
+          removeStorage(STORAGE_KEYS.mockSession);
+          const rememberedEmail = readStorage(STORAGE_KEYS.rememberedEmail);
+          emailInput.value = rememberedEmail || "";
+          rememberInput.checked = Boolean(rememberedEmail);
+          renderLogin({ focus: true });
+        });
+
+        restoreState();
+      })();
+    </script>
+  </body>
+</html>
