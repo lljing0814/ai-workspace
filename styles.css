@@ -41,6 +41,15 @@
   display: none !important;
 }
 
+.demo-chip:focus-visible,
+.icon-btn:focus-visible,
+.text-link:focus-visible,
+.submit-btn:focus-visible,
+.secondary-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 html,
 body {
   margin: 0;
@@ -722,6 +731,15 @@ body {
   .head-row {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .form-meta,
+  .card-footer {
+    flex-wrap: wrap;
+  }
+
+  .form-meta {
+    align-items: flex-start;
   }
 }
 
