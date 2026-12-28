@@ -72,7 +72,7 @@
   function validateAccount(value) {
     const trimmed = value.trim();
     if (!trimmed) {
-      return "请输入账号或邮箱";
+      return "请输入邮箱或用户名";
     }
     if (trimmed.includes("@")) {
       const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -80,7 +80,7 @@
         return "请输入有效的邮箱格式，例如 name@example.com";
       }
     } else if (trimmed.length < 2) {
-      return "账号长度至少为 2 个字符";
+      return "用户名长度至少为 2 个字符";
     }
     return "";
   }
@@ -96,7 +96,10 @@
   }
 
   function setLoading(isLoading) {
-    submitBtn.disabled = isLoading;
+    for (const control of loginForm.elements) {
+      control.disabled = isLoading;
+    }
+    fillDemoBtn.disabled = isLoading;
     submitBtn.classList.toggle("is-loading", isLoading);
     submitLabel.textContent = isLoading ? "正在模拟登录..." : "登录工作区";
   }
@@ -141,13 +144,16 @@
     }
   }
 
+  function setPasswordVisible(visible) {
+    passwordInput.type = visible ? "text" : "password";
+    togglePasswordBtn.setAttribute("aria-pressed", String(visible));
+    togglePasswordBtn.setAttribute("aria-label", visible ? "隐藏密码" : "显示密码");
+    eyeOpenIcon.classList.toggle("is-hidden", visible);
+    eyeClosedIcon.classList.toggle("is-hidden", !visible);
+  }
+
   togglePasswordBtn.addEventListener("click", () => {
-    const isHidden = passwordInput.type === "password";
-    passwordInput.type = isHidden ? "text" : "password";
-    togglePasswordBtn.setAttribute("aria-pressed", String(isHidden));
-    togglePasswordBtn.setAttribute("aria-label", isHidden ? "隐藏密码" : "显示密码");
-    eyeOpenIcon.classList.toggle("is-hidden", isHidden);
-    eyeClosedIcon.classList.toggle("is-hidden", !isHidden);
+    setPasswordVisible(passwordInput.type === "password");
     passwordInput.focus();
   });
 
@@ -163,12 +169,13 @@
 
   forgotBtn.addEventListener("click", () => {
     showAlert(
-      "当前为纯前端演示页面，未接入后端鉴权，输入任意有效账号与 6 位以上密码即可登录。",
+      "当前为纯前端演示页面，未接入后端鉴权，输入邮箱或用户名与至少 6 位的密码即可登录。",
       "info"
     );
   });
 
   accountInput.addEventListener("blur", () => {
+    accountInput.value = accountInput.value.trim();
     setFieldError(accountInput, accountError, validateAccount(accountInput.value));
   });
 
@@ -192,6 +199,7 @@
 
   loginForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (submitBtn.disabled) return;
     clearAlert();
 
     const accountMsg = validateAccount(accountInput.value);
@@ -213,6 +221,8 @@
     const remember = rememberMeInput.checked;
 
     setLoading(true);
+    passwordInput.value = "";
+    setPasswordVisible(false);
 
     window.setTimeout(() => {
       if (remember) {
@@ -230,6 +240,7 @@
       writeStorage(STORAGE_KEYS.session, JSON.stringify(session));
       setLoading(false);
       renderSession(session);
+      logoutBtn.focus();
     }, 550);
   });
 

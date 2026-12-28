@@ -657,6 +657,7 @@ body {
 }
 
 .session-row dt {
+  flex-shrink: 0;
   color: var(--ink-muted);
 }
 
@@ -696,32 +697,30 @@ body {
 /* 响应式 */
 @media (max-width: 900px) {
   .shell {
-    grid-template-columns: 1fr;
+    max-width: 520px;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
     align-content: center;
     padding-top: 32px;
     padding-bottom: 40px;
   }
 
-  .brand-pane {
-    gap: 20px;
-  }
-
+  .hero-copy,
   .spec-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-top: 18px;
+    display: none;
   }
 }
 
 @media (max-width: 560px) {
-  .spec-strip {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
   .head-row {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+@media (max-width: 360px) {
+  .auth-card {
+    padding-inline: 14px;
   }
 }
 

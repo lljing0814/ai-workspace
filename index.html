@@ -63,17 +63,17 @@
             </svg>
           </span>
           <span class="mark-text">AI Workspace</span>
-          <span class="env-pill">LOCAL PREVIEW</span>
+          <span class="env-pill">本地演示</span>
         </header>
 
         <div class="hero-copy reveal" style="--delay: 80ms">
-          <p class="eyebrow">01 / ACCESS PORTAL</p>
+          <p class="eyebrow">01 / 登录工作区</p>
           <h1 class="hero-title">
             专注你的每一次<br />
             <em>协作与构建</em>
           </h1>
           <p class="hero-desc">
-            纯前端静态登录入口，内置表单校验、密码显隐切换与本地会话状态演示，无需绑定后端服务即可验证完整登录交互流程。
+            使用邮箱和密码登录，也可以继续使用用户名。点击「填入演示账号」即可体验登录和退出流程。
           </p>
         </div>
 
@@ -84,7 +84,7 @@
           </div>
           <div class="spec-item">
             <dt>校验规则</dt>
-            <dd>账号必填 · 密码 ≥ 6 位</dd>
+            <dd>邮箱或用户名 · 密码至少 6 位</dd>
           </div>
           <div class="spec-item">
             <dt>状态保存</dt>
@@ -109,7 +109,7 @@
                   填入演示账号
                 </button>
               </div>
-              <p class="card-subtitle">请输入任意有效账号与密码完成本地模拟登录</p>
+              <p class="card-subtitle">使用邮箱或用户名登录。请使用虚构信息体验。</p>
             </div>
 
             <div
@@ -122,14 +122,17 @@
 
             <form id="loginForm" class="login-form" novalidate>
               <div class="field">
-                <label class="field-label" for="account">账号或邮箱</label>
+                <label class="field-label" for="account">邮箱或用户名</label>
                 <div class="input-wrap">
                   <input
                     id="account"
                     name="account"
                     type="text"
                     autocomplete="username"
-                    placeholder="例如：alex@workspace.dev 或 alex"
+                    inputmode="email"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="name@example.com 或用户名"
                     aria-describedby="accountError"
                     required
                   />
@@ -228,9 +231,9 @@
             </form>
 
             <footer class="card-footer">
-              <span>前端演示模式</span>
+              <span>本地演示</span>
               <span class="dot" aria-hidden="true"></span>
-              <span>不会向任何远程服务器发送凭据</span>
+              <span>不会发送登录信息</span>
             </footer>
           </div>
 
@@ -248,7 +251,7 @@
 
             <dl class="session-panel">
               <div class="session-row">
-                <dt>当前账号</dt>
+                <dt>邮箱或用户名</dt>
                 <dd id="sessionAccount">-</dd>
               </div>
               <div class="session-row">
