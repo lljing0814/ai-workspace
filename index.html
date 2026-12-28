@@ -84,7 +84,7 @@
           </div>
           <div class="spec-item">
             <dt>校验规则</dt>
-            <dd>账号必填 · 密码 ≥ 6 位</dd>
+            <dd>邮箱必填 · 密码 ≥ 6 位</dd>
           </div>
           <div class="spec-item">
             <dt>状态保存</dt>
@@ -109,7 +109,7 @@
                   填入演示账号
                 </button>
               </div>
-              <p class="card-subtitle">请输入任意有效账号与密码完成本地模拟登录</p>
+              <p class="card-subtitle">请输入任意有效邮箱与密码完成本地模拟登录</p>
             </div>
 
             <div
@@ -122,19 +122,21 @@
 
             <form id="loginForm" class="login-form" novalidate>
               <div class="field">
-                <label class="field-label" for="account">账号或邮箱</label>
+                <label class="field-label" for="email">邮箱</label>
                 <div class="input-wrap">
                   <input
-                    id="account"
-                    name="account"
-                    type="text"
+                    id="email"
+                    name="email"
+                    type="email"
                     autocomplete="username"
-                    placeholder="例如：alex@workspace.dev 或 alex"
-                    aria-describedby="accountError"
+                    inputmode="email"
+                    placeholder="例如：alex@workspace.dev"
+                    aria-describedby="emailError"
+                    aria-invalid="false"
                     required
                   />
                 </div>
-                <p id="accountError" class="field-error" aria-live="polite"></p>
+                <p id="emailError" class="field-error" aria-live="polite"></p>
               </div>
 
               <div class="field">
@@ -150,6 +152,7 @@
                     autocomplete="current-password"
                     placeholder="请输入登录密码"
                     aria-describedby="passwordError"
+                    aria-invalid="false"
                     required
                   />
                   <button
@@ -214,7 +217,7 @@
                 <label class="checkbox-label">
                   <input id="rememberMe" name="rememberMe" type="checkbox" />
                   <span class="checkbox-box" aria-hidden="true"></span>
-                  <span>记住我的账号</span>
+                  <span>记住邮箱</span>
                 </label>
                 <button type="button" id="forgotBtn" class="text-link">
                   忘记密码？
@@ -248,15 +251,15 @@
 
             <dl class="session-panel">
               <div class="session-row">
-                <dt>当前账号</dt>
-                <dd id="sessionAccount">-</dd>
+                <dt>当前邮箱</dt>
+                <dd id="sessionEmail">-</dd>
               </div>
               <div class="session-row">
                 <dt>登录时间</dt>
                 <dd id="sessionTime">-</dd>
               </div>
               <div class="session-row">
-                <dt>记住账号</dt>
+                <dt>记住邮箱</dt>
                 <dd id="sessionRemember">-</dd>
               </div>
             </dl>
